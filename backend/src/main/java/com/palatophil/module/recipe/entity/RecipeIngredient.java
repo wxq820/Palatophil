@@ -19,7 +19,6 @@ public class RecipeIngredient {
     private Long blockId;
     private Long ingredientId;
     private BigDecimal amountG;
-    private Integer isAnchor;
     private String note;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

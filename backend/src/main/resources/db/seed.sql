@@ -107,9 +107,9 @@ VALUES (1, '西红柿炒蛋', '经典家常菜，酸甜可口', 2, 'PUBLIC', 1, 
 INSERT INTO `recipe_block` (`id`, `recipe_id`, `name`, `block_type`, `sort_order`)
 VALUES (1, 1, '主料', 'SINGLE', 1);
 
-INSERT INTO `recipe_ingredient` (`recipe_id`, `block_id`, `ingredient_id`, `amount_g`, `is_anchor`) VALUES
-  (1, 1, 1, 250.0, 1),  -- 西红柿 250g
-  (1, 1, 42, 200.0, 0); -- 鸡蛋 200g (约4个)
+INSERT INTO `recipe_ingredient` (`recipe_id`, `block_id`, `ingredient_id`, `amount_g`) VALUES
+  (1, 1, 1, 250.0),  -- 西红柿 250g
+  (1, 1, 42, 200.0); -- 鸡蛋 200g (约4个)
 
 -- 食谱 2：土豆炖排骨
 INSERT INTO `recipe` (`id`, `name`, `description`, `owner_id`, `visibility`, `audit_status`, `version`, `servings`)
@@ -118,11 +118,11 @@ VALUES (2, '土豆炖排骨', '浓香软糯的家常炖菜', 2, 'PUBLIC', 1, 1, 
 INSERT INTO `recipe_block` (`id`, `recipe_id`, `name`, `block_type`, `sort_order`)
 VALUES (2, 2, '主料', 'SINGLE', 1);
 
-INSERT INTO `recipe_ingredient` (`recipe_id`, `block_id`, `ingredient_id`, `amount_g`, `is_anchor`) VALUES
-  (2, 2, 11, 600.0, 1),  -- 排骨 600g
-  (2, 2, 2,  450.0, 0),  -- 土豆 450g
-  (2, 2, 3,  150.0, 0),  -- 胡萝卜 150g
-  (2, 2, 25, 10.0, 0);   -- 盐 10g
+INSERT INTO `recipe_ingredient` (`recipe_id`, `block_id`, `ingredient_id`, `amount_g`) VALUES
+  (2, 2, 11, 600.0),  -- 排骨 600g
+  (2, 2, 2,  450.0),  -- 土豆 450g
+  (2, 2, 3,  150.0),  -- 胡萝卜 150g
+  (2, 2, 25, 10.0);   -- 盐 10g
 
 -- 食谱 3：清蒸鲈鱼
 INSERT INTO `recipe` (`id`, `name`, `description`, `owner_id`, `visibility`, `audit_status`, `version`, `servings`)
@@ -131,10 +131,10 @@ VALUES (3, '清蒸鲈鱼', '清淡鲜美，保留食材原味', 2, 'PUBLIC', 1, 
 INSERT INTO `recipe_block` (`id`, `recipe_id`, `name`, `block_type`, `sort_order`)
 VALUES (3, 3, '主料', 'SINGLE', 1);
 
-INSERT INTO `recipe_ingredient` (`recipe_id`, `block_id`, `ingredient_id`, `amount_g`, `is_anchor`) VALUES
-  (3, 3, 16, 500.0, 1),  -- 鲈鱼 500g
-  (3, 3, 47, 20.0, 0),   -- 姜 20g
-  (3, 3, 46, 20.0, 0);   -- 葱 20g
+INSERT INTO `recipe_ingredient` (`recipe_id`, `block_id`, `ingredient_id`, `amount_g`) VALUES
+  (3, 3, 16, 500.0),  -- 鲈鱼 500g
+  (3, 3, 47, 20.0),   -- 姜 20g
+  (3, 3, 46, 20.0);   -- 葱 20g
 
 -- 标签关联
 INSERT INTO `recipe_tag_rel` (`recipe_id`, `tag_id`) VALUES

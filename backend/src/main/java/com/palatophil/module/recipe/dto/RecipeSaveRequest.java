@@ -61,8 +61,6 @@ public class RecipeSaveRequest {
             @Positive(message = "克数必须 > 0")
             private java.math.BigDecimal amountG;
 
-            private Integer isAnchor;
-
             private String note;
         }
     }

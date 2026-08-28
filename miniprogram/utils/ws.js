@@ -16,7 +16,12 @@ function on(type, cb) {
 
 function off(type, cb) {
   if (!listeners[type]) return;
-  listeners[type] = listeners[type].filter(f => f !== cb);
+  if (cb) {
+    listeners[type] = listeners[type].filter(f => f !== cb);
+  } else {
+    listeners[type] = [];
+  }
+  if (!listeners[type].length) delete listeners[type];
 }
 
 function emit(type, data) {

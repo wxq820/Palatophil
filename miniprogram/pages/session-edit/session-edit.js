@@ -112,8 +112,8 @@ Page({
 
   async loadIngredients() {
     try {
-      const r = await api.ingredientPage({ page: 1, size: 200 });
-      this.setData({ ingredientOptions: r.data && r.data.records ? r.data.records : [] });
+      const data = await api.ingredientPage({ page: 1, size: 200 });
+      this.setData({ ingredientOptions: Array.isArray(data) ? data : (data.records || []) });
     } catch {}
   },
 
@@ -129,7 +129,6 @@ Page({
         ingredientId: i.ingredientId,
         ingredientName: i.ingredientName,
         amountG: i.amountG != null ? String(i.amountG) : '',
-        isAnchor: i.isAnchor || 0,
         note: i.note || ''
       }))
     }));
@@ -263,6 +262,11 @@ Page({
     return `${s}秒`;
   },
 
+  getInitial(str) {
+    const s = String(str || '?');
+    return s.trim()[0] || '?';
+  },
+
   calcRemainingSeconds(expiresAt) {
     if (!expiresAt) return 0;
     const exp = new Date(expiresAt.replace(' ', 'T')).getTime();
@@ -304,7 +308,7 @@ Page({
     const { tmp } = e.currentTarget.dataset;
     const blocks = this.data.blocks.map(b =>
       b.tmpId === tmp
-        ? { ...b, ingredients: [...b.ingredients, { tmpId: 'i' + Date.now(), ingredientId: null, ingredientName: '', amountG: '', isAnchor: 0, note: '' }] }
+        ? { ...b, ingredients: [...b.ingredients, { tmpId: 'i' + Date.now(), ingredientId: null, ingredientName: '', amountG: '', note: '' }] }
         : b
     );
     this.setData({ blocks });
@@ -349,15 +353,11 @@ Page({
     });
   },
 
-  onToggleAnchor(e) {
+  onRemoveIngredient(e) {
     const { btmp, itmp } = e.currentTarget.dataset;
-    const blocks = this.data.blocks.map(b => {
-      if (b.tmpId !== btmp) return b;
-      const newVal = b.ingredients.map(i =>
-        i.tmpId === itmp ? { ...i, isAnchor: i.isAnchor ? 0 : 1 } : { ...i, isAnchor: 0 }
-      );
-      return { ...b, ingredients: newVal };
-    });
+    const blocks = this.data.blocks.map(b =>
+      b.tmpId === btmp ? { ...b, ingredients: b.ingredients.filter(i => i.tmpId !== itmp) } : b
+    );
     this.setData({ blocks });
   },
 
@@ -372,7 +372,6 @@ Page({
           .map(i => ({
             ingredientId: i.ingredientId,
             amountG: Number(i.amountG),
-            isAnchor: i.isAnchor || 0,
             note: i.note || ''
           }))
       }))

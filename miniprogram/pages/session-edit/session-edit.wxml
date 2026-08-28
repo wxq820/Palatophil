@@ -30,7 +30,7 @@
     <view class="section-title">成员列表</view>
     <view class="member-list">
       <view wx:for="{{members}}" wx:key="id" class="member-item">
-        <view class="member-avatar">{{(item.nickname || '?')[0]}}</view>
+        <view class="member-avatar">{{getInitial(item.nickname)}}</view>
         <view class="member-info">
           <view class="member-name">{{item.nickname}} <text wx:if="{{item.role === 'OWNER'}}" class="owner-tag">👑</text></view>
           <view class="member-role">{{item.role === 'OWNER' ? '创建者' : '参与者'}}</view>
@@ -79,12 +79,10 @@
           <text class="ing-category">{{ing.category || ''}}</text>
         </view>
         <view class="ing-right">
-          <text wx:if="{{ing.isAnchor}}" class="anchor-badge">⚓</text>
           <text class="ing-amount">{{ing.amountG || '—'}}g</text>
         </view>
         <view wx:if="{{editing}}" class="ing-actions">
           <text bindtap="onPickIngredient" data-btmp="{{item.tmpId}}" data-itmp="{{ing.tmpId}}">选</text>
-          <text bindtap="onToggleAnchor" data-btmp="{{item.tmpId}}" data-itmp="{{ing.tmpId}}">{{ing.isAnchor ? '⚓' : '○'}}</text>
           <text bindtap="onRemoveIngredient" data-btmp="{{item.tmpId}}" data-itmp="{{ing.tmpId}}">删</text>
         </view>
       </view>

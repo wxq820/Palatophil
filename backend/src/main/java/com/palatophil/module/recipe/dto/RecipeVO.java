@@ -40,7 +40,6 @@ public class RecipeVO {
         private String ingredientName;
         private String category;
         private BigDecimal amountG;
-        private Integer isAnchor;
         private String note;
     }
 

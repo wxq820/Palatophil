@@ -217,13 +217,6 @@
   gap: 8rpx;
 }
 
-.anchor-badge {
-  font-size: 22rpx;
-  background: #fff2e6;
-  padding: 2rpx 8rpx;
-  border-radius: 6rpx;
-}
-
 .ing-amount {
   font-size: 28rpx;
   color: #ff6b35;

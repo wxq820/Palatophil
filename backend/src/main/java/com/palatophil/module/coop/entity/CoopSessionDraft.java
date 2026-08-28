@@ -16,7 +16,7 @@ public class CoopSessionDraft {
     private Long id;
     private Long sessionId;
     private Long userId;
-    /** 完整草稿 JSON：{blocks:[{name, ingredients:[{ingredientId, amountG, isAnchor, note}]}]} */
+    /** 完整草稿 JSON：{blocks:[{name, ingredients:[{ingredientId, amountG, note}]}]} */
     private String draftPayload;
     private LocalDateTime lastSaveAt;
     private LocalDateTime createdAt;

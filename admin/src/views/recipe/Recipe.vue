@@ -84,7 +84,7 @@
         <div class="block-head">【{{ b.name }}】（{{ b.blockType }}）</div>
         <ul>
           <li v-for="i in b.ingredients" :key="i.id">
-            {{ i.ingredientName }}<span v-if="i.isAnchor === 1" class="anchor">★</span>
+            {{ i.ingredientName }}
             - {{ i.amountG }} g<span v-if="i.note">（{{ i.note }}）</span>
           </li>
         </ul>
@@ -168,5 +168,4 @@ onMounted(() => load(1))
 .block { margin: 8px 0; padding: 8px 12px; background: #fafafa; border-radius: 6px; }
 .block-head { font-weight: 600; margin-bottom: 4px; }
 .block ul { margin: 0; padding-left: 16px; }
-.anchor { color: #e6a23c; margin-left: 4px; }
 </style>

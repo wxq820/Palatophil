@@ -105,14 +105,6 @@
             </template>
           </el-table-column>
 
-          <el-table-column label="锚点" width="80" align="center">
-            <template #default="{ row: ing }">
-              <el-radio v-model="b.anchorId" :value="ing.tmpId" @change="onSetAnchor(b, ing)">
-                ★
-              </el-radio>
-            </template>
-          </el-table-column>
-
           <el-table-column label="备注" min-width="160">
             <template #default="{ row: ing }">
               <el-input v-model="ing.note" size="small" placeholder="可选" />
@@ -166,7 +158,7 @@ const form = reactive({
   visibility: 'PRIVATE',
   tagIds: [],
   blocks: [
-    { tmpId: nextTmp(), name: '主料', blockType: 'SINGLE', sortOrder: 1, anchorId: null, ingredients: [] }
+    { tmpId: nextTmp(), name: '主料', blockType: 'SINGLE', sortOrder: 1, ingredients: [] }
   ]
 })
 
@@ -212,22 +204,19 @@ async function loadDetail() {
         tmpId: nextTmp(),
         ingredientId: i.ingredientId,
         amountG: i.amountG,
-        isAnchor: i.isAnchor || 0,
         note: i.note || ''
       }))
-      const anchor = ingredients.find(i => i.isAnchor === 1)
       return {
         tmpId: nextTmp(),
         id: b.id,
         name: b.name,
         blockType: b.blockType || 'SINGLE',
         sortOrder: b.sortOrder || 0,
-        anchorId: anchor ? anchor.tmpId : null,
         ingredients
       }
     })
     if (!form.blocks.length) {
-      form.blocks = [{ tmpId: nextTmp(), name: '主料', blockType: 'SINGLE', sortOrder: 1, anchorId: null, ingredients: [] }]
+      form.blocks = [{ tmpId: nextTmp(), name: '主料', blockType: 'SINGLE', sortOrder: 1, ingredients: [] }]
     }
   } catch (e) {
     ElMessage.error('加载食谱失败')
@@ -241,7 +230,6 @@ function onAddBlock() {
     name: `辅料${form.blocks.length + 1}`,
     blockType: 'SINGLE',
     sortOrder: form.blocks.length + 1,
-    anchorId: null,
     ingredients: []
   })
 }
@@ -251,7 +239,7 @@ function onRemoveBlock(idx) {
     .then(() => {
       form.blocks.splice(idx, 1)
       if (!form.blocks.length) {
-        form.blocks.push({ tmpId: nextTmp(), name: '主料', blockType: 'SINGLE', sortOrder: 1, anchorId: null, ingredients: [] })
+        form.blocks.push({ tmpId: nextTmp(), name: '主料', blockType: 'SINGLE', sortOrder: 1, ingredients: [] })
       }
     })
     .catch(() => {})
@@ -262,25 +250,16 @@ function onAddIngredient(blockIdx) {
     tmpId: nextTmp(),
     ingredientId: null,
     amountG: 0,
-    isAnchor: 0,
     note: ''
   })
 }
 
 function onRemoveIngredient(block, ing) {
   block.ingredients = block.ingredients.filter(i => i.tmpId !== ing.tmpId)
-  if (block.anchorId === ing.tmpId) block.anchorId = null
 }
 
 function onPickIngredient(block, ing, val) {
   ing.ingredientId = val
-}
-
-function onSetAnchor(block, ing) {
-  block.ingredients.forEach(i => {
-    i.isAnchor = i.tmpId === ing.tmpId ? 1 : 0
-  })
-  block.anchorId = ing.tmpId
 }
 
 function buildPayload() {
@@ -298,7 +277,6 @@ function buildPayload() {
         .map(i => ({
           ingredientId: i.ingredientId,
           amountG: Number(i.amountG),
-          isAnchor: i.isAnchor || 0,
           note: i.note || ''
         }))
     })),
@@ -315,13 +293,6 @@ function validate() {
   if (totalIng === 0) {
     ElMessage.warning('请至少添加 1 个食材')
     return false
-  }
-  for (const b of form.blocks) {
-    const anchs = b.ingredients.filter(i => i.isAnchor === 1)
-    if (anchs.length > 1) {
-      ElMessage.warning(`块「${b.name}」只能有 1 个锚点食材`)
-      return false
-    }
   }
   return true
 }

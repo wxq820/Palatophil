@@ -1,9 +1,12 @@
 -- ============================================================
 -- M3 协同会话草稿表
--- 单用户单会话一行：保存其食材块/食材项/克数/备注/锚点的 JSON
+-- 单用户单会话一行：保存其食材块/食材项/克数/备注的 JSON
 -- Redis 做 20s 高频暂存，本表兜底持久化
 -- 需在 palatophil 库下执行（schema.sql 已建库）
 -- ============================================================
+
+-- 兼容已有库：清理历史 is_anchor 列
+ALTER TABLE `recipe_ingredient` DROP COLUMN IF EXISTS `is_anchor`;
 
 DROP TABLE IF EXISTS `coop_session_draft`;
 CREATE TABLE `coop_session_draft` (

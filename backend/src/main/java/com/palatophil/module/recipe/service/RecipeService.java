@@ -169,7 +169,6 @@ public class RecipeService {
                 iv.setId(ri.getId());
                 iv.setIngredientId(ri.getIngredientId());
                 iv.setAmountG(ri.getAmountG());
-                iv.setIsAnchor(ri.getIsAnchor());
                 iv.setNote(ri.getNote());
                 StandardIngredient si = ingMap.get(ri.getIngredientId());
                 if (si != null) {
@@ -318,7 +317,6 @@ public class RecipeService {
             ni.setBlockId(blockIdMap.get(ri.getBlockId()));
             ni.setIngredientId(ri.getIngredientId());
             ni.setAmountG(ri.getAmountG());
-            ni.setIsAnchor(ri.getIsAnchor());
             ni.setNote(ri.getNote());
             ingredientMapper.insert(ni);
         }
@@ -368,15 +366,6 @@ public class RecipeService {
             if (b.getIngredients() == null || b.getIngredients().isEmpty()) {
                 throw new BizException(ErrorCode.BAD_REQUEST, "块「" + b.getName() + "」至少 1 个食材");
             }
-            boolean hasAnchor = false;
-            for (RecipeSaveRequest.BlockInput.IngredientInput in : b.getIngredients()) {
-                if (in.getIsAnchor() != null && in.getIsAnchor() == 1) {
-                    if (hasAnchor) {
-                        throw new BizException(ErrorCode.BAD_REQUEST, "每个块只能有 1 个锚点食材");
-                    }
-                    hasAnchor = true;
-                }
-            }
         }
     }
 
@@ -384,11 +373,18 @@ public class RecipeService {
         Set<Long> ids = new HashSet<>();
         for (RecipeSaveRequest.BlockInput b : req.getBlocks()) {
             for (RecipeSaveRequest.BlockInput.IngredientInput in : b.getIngredients()) {
-                ids.add(in.getIngredientId());
+                if (in.getIngredientId() != null) {
+                    ids.add(in.getIngredientId());
+                }
             }
         }
-        List<StandardIngredient> existing = standardIngredientMapper.selectBatchIds(ids);
-        if (existing.size() != ids.size()) {
+        if (ids.isEmpty()) {
+            return;
+        }
+        // 转成 List<Long>（selectBatchIds 对 Set 拼接有时会出错）
+        List<Long> idList = new ArrayList<>(ids);
+        List<StandardIngredient> existing = standardIngredientMapper.selectBatchIds(idList);
+        if (existing.size() != idList.size()) {
             throw new BizException(ErrorCode.NOT_FOUND, "部分食材不存在或已删除");
         }
     }
@@ -408,7 +404,6 @@ public class RecipeService {
                 ri.setBlockId(block.getId());
                 ri.setIngredientId(in.getIngredientId());
                 ri.setAmountG(in.getAmountG());
-                ri.setIsAnchor(in.getIsAnchor() == null ? 0 : in.getIsAnchor());
                 ri.setNote(in.getNote());
                 ingredientMapper.insert(ri);
             }

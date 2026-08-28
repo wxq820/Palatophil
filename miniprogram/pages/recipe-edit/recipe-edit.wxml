@@ -27,8 +27,10 @@
         <view class="name" bindtap="onPickIngredient" data-btmp="{{block.tmpId}}" data-itmp="{{ing.tmpId}}">
           {{ing.ingredientName || '点击选择食材'}}
         </view>
-        <input class="amount" type="digit" placeholder="克数" value="{{ing.amountG}}" bindinput="onIngredientField" data-btmp="{{block.tmpId}}" data-itmp="{{ing.tmpId}}" data-key="amountG" />
-        <view class="tag-pill" wx:if="{{ing.isAnchor === 1}}">★锚点</view>
+        <view class="amount-cell">
+          <input class="amount" type="digit" placeholder="克数" value="{{ing.amountG}}" bindinput="onIngredientField" data-btmp="{{block.tmpId}}" data-itmp="{{ing.tmpId}}" data-key="amountG" />
+          <text class="unit">g</text>
+        </view>
         <view class="btn-danger" style="padding:8rpx 16rpx" bindtap="onRemoveIngredient" data-btmp="{{block.tmpId}}" data-itmp="{{ing.tmpId}}">×</view>
       </view>
       <view class="btn-secondary" bindtap="onAddIngredient" data-tmp="{{block.tmpId}}" style="margin-top: 12rpx;">+ 添加食材</view>
@@ -39,5 +41,36 @@
   <view class="card">
     <view class="btn-primary" bindtap="onSave">保存</view>
     <view wx:if="{{recipeId}}" class="btn-danger" style="margin-top: 16rpx;" bindtap="onDelete">删除</view>
+  </view>
+</view>
+
+<!-- 食材搜索选择面板 -->
+<view class="picker-panel" wx:if="{{pickerVisible}}" catchtap="onPickerMaskTap">
+  <view class="picker-main" catchtap="noop">
+    <view class="picker-header">
+      <input
+        class="picker-search"
+        placeholder="搜索食材（名字或别名）"
+        value="{{pickerKeyword}}"
+        bindinput="onPickerInput"
+        focus="{{pickerVisible}}"
+      />
+      <view class="picker-cancel" bindtap="onPickerCancel">取消</view>
+    </view>
+    <scroll-view class="picker-list" scroll-y>
+      <view
+        wx:for="{{pickerFiltered}}"
+        wx:key="id"
+        class="picker-item"
+        bindtap="onPickerSelect"
+        data-id="{{item.id}}"
+      >
+        <text class="picker-item-name">{{item.name}}</text>
+        <text class="picker-item-alias">{{item.aliases.length ? item.aliases.join('、') : ''}}</text>
+      </view>
+      <view wx:if="{{pickerFiltered.length === 0}}" class="picker-empty">
+        未找到食材
+      </view>
+    </scroll-view>
   </view>
 </view>

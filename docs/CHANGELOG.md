@@ -169,7 +169,7 @@
 - 后端新增审核接口 `POST /api/ingredients/{id}/audit`、`POST /api/recipes/{id}/audit`（仅管理员可调，0=待审核 1=通过 2=拒绝）
 - 食材列表 / 食谱列表接口新增 `auditStatus` 查询参数，支持按审核状态过滤（管理员通过此参数拉取待审核队列）
 - 前端 PC 后台 `Ingredient.vue`、`Recipe.vue` 接入真实接口，含分页、关键字、分类/可见性/审核状态筛选、审核通过/拒绝按钮、详情弹窗
-- 微信小程序新增 `pages/recipe-edit/recipe-edit` 页面，支持食谱新建/编辑/删除/复制，含食材块和食材项的增删改与锚点切换
+- 微信小程序新增 `pages/recipe-edit/recipe-edit` 页面，支持食谱新建/编辑/删除/复制，含食材块和食材项的增删改
 - 微信小程序 `pages/index` 由静态占位改为调后端拉食谱列表，支持下拉刷新与关键字搜索
 - 新增 `admin/src/api/ingredient.js`、`admin/src/api/recipe.js` 接口封装
 **触发原因**：M1 完成后落地 M2 里程碑，补齐前后端 CRUD 联调

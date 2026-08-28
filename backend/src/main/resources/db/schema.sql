@@ -111,7 +111,6 @@ CREATE TABLE `recipe_ingredient` (
   `block_id`       BIGINT       DEFAULT NULL COMMENT '食材块ID',
   `ingredient_id`  BIGINT       NOT NULL COMMENT '食材ID',
   `amount_g`       DECIMAL(10,2) NOT NULL COMMENT '克数，1位小数',
-  `is_anchor`      TINYINT      NOT NULL DEFAULT 0 COMMENT '是否锚点食材',
   `note`           VARCHAR(255) DEFAULT NULL COMMENT '备注',
   `created_at`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
