@@ -38,7 +38,8 @@ public class SecurityConfig {
             "/webjars/**",
             "/v3/api-docs/**",
             "/favicon.ico",
-            "/error"
+            "/error",
+            "/ws/**"
     };
 
     @Bean
@@ -62,7 +63,11 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.GET,
                                 "/api/ingredients", "/api/ingredients/*",
                                 "/api/recipes", "/api/recipes/*",
-                                "/api/recipe-tags").permitAll()
+                                "/api/recipe-tags",
+                                "/api/sessions/*").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.POST,
+                                "/api/sessions/join",
+                                "/api/sessions/*/draft").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(this::onUnauthenticated)

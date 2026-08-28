@@ -23,6 +23,7 @@
             <el-option label="已拒绝" :value="2" />
           </el-select>
           <el-button type="primary" @click="load(1)">查询</el-button>
+          <el-button type="success" @click="onCreate">新建食谱</el-button>
         </div>
       </div>
     </template>
@@ -49,12 +50,14 @@
       </el-table-column>
       <el-table-column prop="ownerNickname" label="创建者" width="120" />
       <el-table-column prop="ingredientCount" label="食材数" width="80" />
-      <el-table-column label="操作" width="260" fixed="right">
+      <el-table-column label="操作" width="340" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" size="small" @click="view(row)">查看</el-button>
+          <el-button type="warning" size="small" @click="onEdit(row)">编辑</el-button>
+          <el-button type="info" size="small" @click="onCopy(row)">复制</el-button>
           <el-button v-if="row.auditStatus === 0" type="success" size="small" @click="audit(row, 1)">通过</el-button>
           <el-button v-if="row.auditStatus === 0" type="danger" size="small" @click="audit(row, 2)">拒绝</el-button>
-          <el-button v-if="row.auditStatus !== 1" type="warning" size="small" @click="audit(row, 1)">改通过</el-button>
+          <el-button v-if="row.auditStatus !== 1" type="success" size="small" @click="audit(row, 1)">改通过</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -93,9 +96,11 @@
 
 <script setup>
 import { reactive, ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { recipeApi, VISIBILITY, AUDIT_STATUS } from '@/api/recipe'
 
+const router = useRouter()
 const rows = ref([])
 const total = ref(0)
 const loading = ref(false)
@@ -133,6 +138,23 @@ async function view(row) {
   try {
     current.value = await recipeApi.detail(row.id)
     detailVisible.value = true
+  } catch (e) { /* ignore */ }
+}
+
+function onCreate() {
+  router.push('/recipe/edit')
+}
+
+function onEdit(row) {
+  router.push({ path: '/recipe/edit', query: { id: row.id } })
+}
+
+async function onCopy(row) {
+  try {
+    const newRecipe = await recipeApi.copy(row.id)
+    ElMessage.success(`已复制：${newRecipe.name}`)
+    load()
+    router.push({ path: '/recipe/edit', query: { id: newRecipe.id } })
   } catch (e) { /* ignore */ }
 }
 

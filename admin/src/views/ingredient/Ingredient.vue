@@ -21,6 +21,7 @@
             <el-option label="已拒绝" :value="2" />
           </el-select>
           <el-button type="primary" @click="load(1)">查询</el-button>
+          <el-button type="success" @click="onCreate">新建食材</el-button>
         </div>
       </div>
     </template>
@@ -52,8 +53,9 @@
         </template>
       </el-table-column>
       <el-table-column prop="ownerId" label="Owner ID" width="90" />
-      <el-table-column label="操作" width="220" fixed="right">
+      <el-table-column label="操作" width="280" fixed="right">
         <template #default="{ row }">
+          <el-button type="primary" size="small" @click="onEdit(row)">编辑</el-button>
           <el-button v-if="row.auditStatus === 0" type="success" size="small" @click="audit(row, 1)">通过</el-button>
           <el-button v-if="row.auditStatus === 0" type="danger"  size="small" @click="audit(row, 2)">拒绝</el-button>
           <el-button v-if="row.auditStatus !== 1" type="warning" size="small" @click="audit(row, 1)">改通过</el-button>
@@ -81,9 +83,11 @@
 
 <script setup>
 import { reactive, ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ingredientApi, CATEGORIES, AUDIT_STATUS } from '@/api/ingredient'
 
+const router = useRouter()
 const rows = ref([])
 const total = ref(0)
 const loading = ref(false)
@@ -125,6 +129,14 @@ async function remove(row) {
 
 function categoryLabel(code) {
   return CATEGORIES.find((c) => c.value === code)?.label || code
+}
+
+function onCreate() {
+  router.push('/ingredient/edit')
+}
+
+function onEdit(row) {
+  router.push({ path: '/ingredient/edit', query: { id: row.id } })
 }
 
 onMounted(() => load(1))

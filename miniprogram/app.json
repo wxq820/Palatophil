@@ -2,6 +2,7 @@
   "pages": [
     "pages/index/index",
     "pages/session/session",
+    "pages/session-edit/session-edit",
     "pages/order/order",
     "pages/mine/mine",
     "pages/recipe-edit/recipe-edit"

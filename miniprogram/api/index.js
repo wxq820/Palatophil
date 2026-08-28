@@ -54,5 +54,40 @@ module.exports = {
   },
   recipeCopy(id) {
     return request({ url: `/api/recipes/${id}/copy`, method: 'POST' });
+  },
+
+  // === 协同会话 ===
+  sessionCreate(data) {
+    return request({ url: '/api/sessions', method: 'POST', data });
+  },
+  sessionJoin(data) {
+    return request({ url: '/api/sessions/join', method: 'POST', data });
+  },
+  sessionLeave(id) {
+    return request({ url: `/api/sessions/${id}/leave`, method: 'POST' });
+  },
+  sessionClose(id) {
+    return request({ url: `/api/sessions/${id}/close`, method: 'POST' });
+  },
+  sessionGet(id) {
+    return request({ url: `/api/sessions/${id}` });
+  },
+  sessionMyList() {
+    return request({ url: '/api/sessions/my' });
+  },
+  sessionMembers(id) {
+    return request({ url: `/api/sessions/${id}/members` });
+  },
+  draftSave(sessionId, payload) {
+    return request({ url: `/api/sessions/${sessionId}/draft`, method: 'POST', data: { draftPayload: payload } });
+  },
+  draftCommit(sessionId, payload) {
+    return request({ url: `/api/sessions/${sessionId}/draft/commit`, method: 'POST', data: { draftPayload: payload } });
+  },
+  draftGet(sessionId) {
+    return request({ url: `/api/sessions/${sessionId}/draft` });
+  },
+  draftDelete(sessionId) {
+    return request({ url: `/api/sessions/${sessionId}/draft`, method: 'DELETE' });
   }
 };

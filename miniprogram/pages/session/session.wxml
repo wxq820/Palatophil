@@ -1,11 +1,106 @@
-<view class="container">
-  <view class="card">
-    <view class="title">协同会话</view>
-    <view class="subtitle">单会话上限 20 人 · 实时同步</view>
-    <view class="btn-primary" bindtap="onCreate">发起会话</view>
+<view class="page">
+  <!-- 顶部操作区 -->
+  <view class="header-bar">
+    <view class="page-title">协同会话</view>
+    <view class="header-actions">
+      <button class="btn-outline" bindtap="onJoin" size="mini">加入会话</button>
+      <button class="btn-primary" bindtap="onCreate" size="mini">发起会话</button>
+    </view>
   </view>
 
-  <view class="card">
-    <view class="subtitle">暂无活跃会话</view>
+  <!-- 我的会话列表 -->
+  <view class="section">
+    <view class="section-title">我的会话</view>
+    <view wx:if="{{!mySessions.length}}" class="empty-tip">
+      <text>暂无会话，发起一个开始备菜吧</text>
+    </view>
+    <view wx:else class="session-list">
+      <view
+        wx:for="{{mySessions}}"
+        wx:key="id"
+        class="session-card {{item.status === 'ACTIVE' ? 'active' : 'inactive'}}"
+        bindtap="onEnterSession"
+        data-id="{{item.id}}"
+        data-token="{{item.shareToken}}"
+        data-owner-id="{{item.ownerId}}"
+      >
+        <view class="session-top">
+          <view class="session-title">{{item.title}}</view>
+          <view class="session-status {{item.status}}">{{statusText(item.status)}}</view>
+        </view>
+        <view class="session-meta">
+          <text wx:if="{{item.recipeName}}">📖 {{item.recipeName}}</text>
+          <text class="meta-sep">·</text>
+          <text>👥 {{item.onlineCount}}/{{item.maxPeople}}</text>
+          <text class="meta-sep">·</text>
+          <text>{{formatTime(item.createdAt)}}</text>
+        </view>
+        <view class="session-footer">
+          <view class="share-token" bindtap="onShareToken" data-token="{{item.shareToken}}">
+            分享码：{{item.shareToken}}
+          </view>
+          <view class="session-owner" wx:if="{{item.ownerId === user.id}}">👑 我发起</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 发起会话弹窗 -->
+  <view class="modal-mask" wx:if="{{creating}}" bindtap="onCancelCreate">
+    <view class="modal" catchtap="">
+      <view class="modal-title">发起会话</view>
+
+      <view class="form-item">
+        <view class="form-label">会话标题</view>
+        <input
+          class="form-input"
+          placeholder="例如：周六家宴备菜"
+          value="{{createForm.title}}"
+          bindinput="onCreateFormField"
+          data-key="title"
+        />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">关联食谱（可选）</view>
+        <picker
+          mode="selector"
+          range="{{recipes}}"
+          range-key="name"
+          bindchange="onPickRecipe"
+        >
+          <view class="form-picker">
+            {{recipeIndex >= 0 ? recipes[recipeIndex].name : '不选择'}}
+          </view>
+        </picker>
+      </view>
+
+      <view class="modal-actions">
+        <button class="btn-outline" bindtap="onCancelCreate">取消</button>
+        <button class="btn-primary" bindtap="onCreateSubmit">创建</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加入会话弹窗 -->
+  <view class="modal-mask" wx:if="{{joining}}" bindtap="onCancelJoin">
+    <view class="modal" catchtap="">
+      <view class="modal-title">加入会话</view>
+
+      <view class="form-item">
+        <view class="form-label">分享码</view>
+        <input
+          class="form-input"
+          placeholder="粘贴分享码"
+          value="{{joinToken}}"
+          bindinput="onJoinTokenInput"
+        />
+      </view>
+
+      <view class="modal-actions">
+        <button class="btn-outline" bindtap="onCancelJoin">取消</button>
+        <button class="btn-primary" bindtap="onJoinSubmit">加入</button>
+      </view>
+    </view>
   </view>
 </view>

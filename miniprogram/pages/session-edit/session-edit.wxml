@@ -1,0 +1,99 @@
+<view class="page">
+
+  <!-- 连接状态条 -->
+  <view class="ws-status {{connected ? 'online' : 'offline'}}">
+    <view class="ws-dot"></view>
+    <text>{{connected ? '已连接' : '连接中...'}}</text>
+  </view>
+
+  <!-- 会话信息卡片 -->
+  <view class="session-card">
+    <view class="session-info-row">
+      <view class="session-title">{{session.title}}</view>
+      <view class="session-status {{session.status}}">{{session.status === 'ACTIVE' ? '进行中' : '已结束'}}</view>
+    </view>
+    <view class="session-info-row secondary">
+      <text wx:if="{{session.recipeName}}">📖 {{session.recipeName}}</text>
+      <text class="sep" wx:if="{{session.recipeName}}">·</text>
+      <text>⏱️ {{formatCountdown(remainingSeconds)}}</text>
+      <text class="sep">·</text>
+      <text>👥 {{members.length}}/{{session.maxPeople || 20}}</text>
+    </view>
+    <view class="session-actions">
+      <button class="btn-sm" bindtap="onShare" size="mini">📋 分享</button>
+      <button wx:if="{{isOwner}}" class="btn-sm btn-danger" bindtap="onCloseSession" size="mini">结束会话</button>
+    </view>
+  </view>
+
+  <!-- 成员列表 -->
+  <view class="section">
+    <view class="section-title">成员列表</view>
+    <view class="member-list">
+      <view wx:for="{{members}}" wx:key="id" class="member-item">
+        <view class="member-avatar">{{(item.nickname || '?')[0]}}</view>
+        <view class="member-info">
+          <view class="member-name">{{item.nickname}} <text wx:if="{{item.role === 'OWNER'}}" class="owner-tag">👑</text></view>
+          <view class="member-role">{{item.role === 'OWNER' ? '创建者' : '参与者'}}</view>
+        </view>
+      </view>
+      <view wx:if="{{!members.length}}" class="empty-small">暂无成员</view>
+    </view>
+  </view>
+
+  <!-- 食材编辑区 -->
+  <view class="section">
+    <view class="section-header">
+      <view class="section-title">备菜清单</view>
+      <button wx:if="{{!editing}}" class="btn-sm btn-primary" bindtap="onStartEdit" size="mini">编辑</button>
+      <view wx:else class="edit-actions">
+        <button class="btn-sm" bindtap="onCancelEdit" size="mini">取消</button>
+        <button class="btn-sm btn-primary" bindtap="onCommit" size="mini">提交</button>
+      </view>
+    </view>
+
+    <!-- 食谱信息（只读展示） -->
+    <view wx:if="{{recipe}}" class="recipe-info">
+      <view class="recipe-name">{{recipe.name}}</view>
+      <view class="recipe-desc">{{recipe.description}}</view>
+    </view>
+
+    <!-- 食材块 -->
+    <view wx:for="{{blocks}}" wx:key="tmpId" class="block-card">
+      <view class="block-header">
+        <input
+          wx:if="{{editing}}"
+          class="block-name-input"
+          value="{{item.name}}"
+          bindinput="onBlockField"
+          data-tmp="{{item.tmpId}}"
+          data-key="name"
+          placeholder="块名称"
+        />
+        <view wx:else class="block-name">{{item.name}}</view>
+        <view wx:if="{{editing}}" class="block-remove" bindtap="onRemoveBlock" data-tmp="{{item.tmpId}}">✕</view>
+      </view>
+
+      <view wx:for="{{item.ingredients}}" wx:key="tmpId" wx:for-item="ing" class="ingredient-row">
+        <view class="ing-left">
+          <text class="ing-name">{{ing.ingredientName || '(未选食材)'}}</text>
+          <text class="ing-category">{{ing.category || ''}}</text>
+        </view>
+        <view class="ing-right">
+          <text wx:if="{{ing.isAnchor}}" class="anchor-badge">⚓</text>
+          <text class="ing-amount">{{ing.amountG || '—'}}g</text>
+        </view>
+        <view wx:if="{{editing}}" class="ing-actions">
+          <text bindtap="onPickIngredient" data-btmp="{{item.tmpId}}" data-itmp="{{ing.tmpId}}">选</text>
+          <text bindtap="onToggleAnchor" data-btmp="{{item.tmpId}}" data-itmp="{{ing.tmpId}}">{{ing.isAnchor ? '⚓' : '○'}}</text>
+          <text bindtap="onRemoveIngredient" data-btmp="{{item.tmpId}}" data-itmp="{{ing.tmpId}}">删</text>
+        </view>
+      </view>
+
+      <view wx:if="{{editing}}" class="block-add-ing" bindtap="onAddIngredient" data-tmp="{{item.tmpId}}">+ 添加食材</view>
+    </view>
+
+    <view wx:if="{{editing}}" class="add-block-btn" bindtap="onAddBlock">+ 添加食材块</view>
+    <view wx:if="{{!editing && !blocks.length}}" class="empty-small">暂无食材信息</view>
+  </view>
+
+</view>
