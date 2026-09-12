@@ -1,6 +1,14 @@
 /* pages/index/index.wxss */
-.recipe-item {
-  padding: 24rpx 0;
-  border-bottom: 1rpx solid #eee;
+.cook-card {
+  padding-bottom: 28rpx;
 }
-.recipe-item:last-child { border-bottom: none; }
+
+.cook-head {
+  margin-bottom: 20rpx;
+}
+
+.cook-name {
+  font-size: 34rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}

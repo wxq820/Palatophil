@@ -37,7 +37,12 @@ function request({ url, method = 'GET', data, header = {}, needAuth = true }) {
         }
       },
       fail: (err) => {
-        wx.showToast({ title: '网络错误', icon: 'none' });
+        // 网络失效 → 统一错误页(页面级;防抖避免并发请求重复跳转)
+        if (!getApp()._errPageShown) {
+          getApp()._errPageShown = true;
+          setTimeout(() => { getApp()._errPageShown = false; }, 3000);
+          wx.navigateTo({ url: '/pages/error/error?type=network', fail: () => {} });
+        }
         reject(err);
       }
     });

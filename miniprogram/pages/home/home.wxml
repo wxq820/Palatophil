@@ -1,0 +1,47 @@
+<!-- pages/home/home.wxml -->
+<view class="container">
+  <view class="search-wrap">
+    <view class="search-box">
+      <view class="search-icon">🔍</view>
+      <input
+        class="search-input"
+        placeholder="搜搜想吃的菜"
+        confirm-type="search"
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+      />
+      <view wx:if="{{keyword}}" class="search-clear" bindtap="onClearSearch">×</view>
+    </view>
+  </view>
+
+  <view class="section-title">{{searched ? '搜索结果' : '今日推荐'}}</view>
+  <view wx:if="{{loading}}" class="tip">加载中...</view>
+  <view wx:elif="{{recipes.length === 0}}" class="tip">{{searched ? '没有找到相关食谱' : '暂无推荐，去创建第一个食谱吧'}}</view>
+
+  <view wx:else class="waterfall">
+    <view
+      wx:for="{{recipes}}"
+      wx:key="id"
+      class="feed-card"
+      data-id="{{item.id}}"
+      bindtap="onRecipeTap"
+    >
+      <image wx:if="{{item.hasCover}}" class="feed-img" src="{{item.coverImage}}" mode="aspectFill" />
+      <view wx:else class="feed-cover" style="{{item.cardStyle}}">
+        <view class="feed-initial">{{item.initial}}</view>
+      </view>
+      <view class="feed-body">
+        <view class="feed-name">{{item.name}}</view>
+        <view wx:if="{{item.description}}" class="feed-desc">{{item.description}}</view>
+        <view class="feed-meta">
+          <text class="feed-author">{{item.ownerNickname || '匿名'}}</text>
+          <view class="like-btn {{item.liked ? 'liked' : ''}}" data-id="{{item.id}}" catchtap="onLikeTap">
+            <text>{{item.liked ? '❤' : '♡'}}</text>
+            <text wx:if="{{item.likeCount > 0}}">{{item.likeCount}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

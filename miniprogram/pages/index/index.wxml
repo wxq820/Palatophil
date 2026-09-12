@@ -1,32 +1,20 @@
 <!-- pages/index/index.wxml -->
 <view class="container">
   <view class="card">
-    <view class="title-row">
-      <view class="title">标准配方</view>
-      <view class="btn-primary" bindtap="onCreateRecipe">+ 新建</view>
-    </view>
-    <view class="subtitle">左侧选择/编辑食谱，右侧实时计算实际用量（M2）</view>
-    <view class="search">
-      <input
-        placeholder="搜索食谱"
-        value="{{keyword}}"
-        bindinput="onSearchInput"
-        bindconfirm="onSearchConfirm"
-        confirm-type="search"
-      />
-    </view>
+    <view class="title">开始做菜</view>
+    <view class="subtitle">选一个食谱，按实际份数换算用量</view>
   </view>
 
-  <view class="card">
-    <view class="title">我的食谱（共 {{recipes.length}}）</view>
-    <view wx:if="{{loading}}" class="subtitle">加载中...</view>
-    <view wx:for="{{recipes}}" wx:key="id" class="recipe-item" data-id="{{item.id}}" bindtap="onRecipeTap">
-      <view class="row">
-        <view class="recipe-name">{{item.name}}</view>
-        <view class="meta">v{{item.version}} · {{item.ingredientCount || 0}} 项 · {{item.visibility === 'PUBLIC' ? '公开' : '私有'}}</view>
-      </view>
+  <view wx:if="{{loading}}" class="card subtitle">加载中...</view>
+
+  <view wx:for="{{recipes}}" wx:key="id" class="card cook-card">
+    <view class="cook-head" data-id="{{item.id}}" bindtap="onCookTap">
+      <view class="cook-name">{{item.name}}</view>
+      <view class="meta">{{item.servings || 1}}人份 · {{item.ingredientCount || 0}} 种食材 · {{item.visibility === 'PUBLIC' ? '公开' : '私有'}}</view>
       <view wx:if="{{item.description}}" class="subtitle">{{item.description}}</view>
     </view>
-    <view wx:if="{{!loading && recipes.length === 0}}" class="subtitle">暂无食谱，点击右上角新建</view>
+    <view class="btn-primary" data-id="{{item.id}}" catchtap="onCookTap">开始烹饪</view>
   </view>
+
+  <view wx:if="{{!loading && recipes.length === 0}}" class="card subtitle">还没有食谱，去「我的」里新建一个</view>
 </view>
