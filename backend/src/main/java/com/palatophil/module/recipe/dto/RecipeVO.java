@@ -24,6 +24,12 @@ public class RecipeVO {
     private List<BlockVO> blocks;
     private List<TagVO> tags;
 
+    // 社交状态(当前用户视角)
+    private Long likeCount;
+    private Boolean liked;
+    private Boolean favorited;
+    private Boolean following;
+
     @Data
     public static class BlockVO {
         private Long id;

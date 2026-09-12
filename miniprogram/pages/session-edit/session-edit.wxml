@@ -20,7 +20,8 @@
       <text>👥 {{members.length}}/{{session.maxPeople || 20}}</text>
     </view>
     <view class="session-actions">
-      <button class="btn-sm" bindtap="onShare" size="mini">📋 分享</button>
+      <button class="btn-sm" bindtap="onShare" size="mini">📋 分享码</button>
+      <button class="btn-sm" open-type="share" size="mini">📤 分享给朋友</button>
       <button wx:if="{{isOwner}}" class="btn-sm btn-danger" bindtap="onCloseSession" size="mini">结束会话</button>
     </view>
   </view>

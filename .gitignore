@@ -50,3 +50,9 @@ miniprogram/node_modules/
 *.pem
 *.key
 secrets/
+
+# ZCode 会话本地配置
+.zcode/
+
+# 用户上传文件
+backend/uploads/

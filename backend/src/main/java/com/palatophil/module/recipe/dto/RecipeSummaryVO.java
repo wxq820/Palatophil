@@ -18,6 +18,10 @@ public class RecipeSummaryVO {
     private Long ownerId;
     private String ownerNickname;
     private Integer ingredientCount;
+    private Long likeCount;
+    /** 当前用户是否已点赞/已收藏(未登录为 false) */
+    private Boolean liked;
+    private Boolean favorited;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

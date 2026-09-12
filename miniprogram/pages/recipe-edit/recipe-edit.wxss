@@ -40,3 +40,131 @@
 .picker-item-name { font-size: 30rpx; color: #333; }
 .picker-item-alias { font-size: 24rpx; color: #999; }
 .picker-empty { text-align: center; color: #999; padding: 60rpx 0; font-size: 28rpx; }
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.tag-chip {
+  font-size: 24rpx;
+  color: #666;
+  background: #f2f2f2;
+  border: 2rpx solid #f2f2f2;
+  border-radius: 999rpx;
+  padding: 8rpx 24rpx;
+}
+
+.tag-chip.sel {
+  color: #06ae56;
+  background: #e8f8ee;
+  border-color: #06ae56;
+}
+
+.tag-chip.priv {
+  border-style: dashed;
+}
+
+.tag-chip.add {
+  color: #3a7afe;
+  background: #eef4ff;
+  border-color: #cfe0ff;
+}
+
+.cover-row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.cover-img {
+  width: 200rpx;
+  height: 140rpx;
+  border-radius: 12rpx;
+}
+
+.cover-empty {
+  width: 200rpx;
+  height: 140rpx;
+  border: 2rpx dashed #ccc;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  font-size: 24rpx;
+}
+
+.cover-tip {
+  font-size: 22rpx;
+  color: #bbb;
+  white-space: pre-line;
+}
+
+.btn-row {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.btn-row .grow { flex: 1; }
+
+.btn-share {
+  flex: 1;
+  background: #eef4ff;
+  color: #3a7afe;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  line-height: 2.4;
+  padding: 0;
+  margin: 0;
+}
+
+.btn-share::after { border: none; }
+
+.btn-ghost {
+  flex: 1;
+  text-align: center;
+  color: #999;
+  border: 2rpx solid #ddd;
+  border-radius: 12rpx;
+  padding: 18rpx 0;
+}
+
+.ver-link {
+  text-align: center;
+  color: #3a7afe;
+  font-size: 26rpx;
+  padding-top: 4rpx;
+}
+
+/* 块头「删除此块」:与左侧灰底输入框同高对齐,轻量描边不抢视觉 */
+.btn-del-block {
+  height: 72rpx;
+  line-height: 68rpx;
+  box-sizing: border-box;
+  padding: 0 22rpx;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+  color: #e64340;
+  background: #fff;
+  border: 2rpx solid #f5cccc;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 底部四按钮:两行两列等宽对齐,统一 80rpx 高 */
+.btn-row > view,
+.btn-row > button {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  padding: 0;
+  margin: 0;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}

@@ -7,7 +7,8 @@ export const recipeApi = {
   update: (id, data) => request.put(`/recipes/${id}`, data),
   remove: (id) => request.delete(`/recipes/${id}`),
   copy: (id) => request.post(`/recipes/${id}/copy`),
-  audit: (id, auditStatus) => request.post(`/recipes/${id}/audit`, { auditStatus })
+  audit: (id, auditStatus) => request.post(`/recipes/${id}/audit`, { auditStatus }),
+  transfer: (id, userId) => request.post(`/recipes/${id}/transfer`, { userId })
 }
 
 export const VISIBILITY = {

@@ -23,6 +23,14 @@
           <el-icon><ShoppingCart /></el-icon>
           <span>采购单管理</span>
         </el-menu-item>
+        <el-menu-item index="/tags">
+          <el-icon><Collection /></el-icon>
+          <span>标签管理</span>
+        </el-menu-item>
+        <el-menu-item index="/reports">
+          <el-icon><Warning /></el-icon>
+          <span>举报处理</span>
+        </el-menu-item>
       </el-menu>
     </el-aside>
 

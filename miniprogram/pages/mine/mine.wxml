@@ -5,6 +5,46 @@
   </view>
 
   <view class="card">
+    <view class="title-row">
+      <view class="section-title">我的食谱（共 {{recipes.length}}）</view>
+      <view class="btn-new" bindtap="onCreateRecipe">+ 新建</view>
+    </view>
+    <view class="search">
+      <input
+        placeholder="搜索我的食谱"
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+        confirm-type="search"
+      />
+    </view>
+    <view wx:if="{{loading}}" class="subtitle">加载中...</view>
+    <view wx:for="{{recipes}}" wx:key="id" class="recipe-item" data-id="{{item.id}}" bindtap="onRecipeTap">
+      <view class="row">
+        <view class="recipe-name">{{item.name}}</view>
+        <view class="meta">v{{item.version}} · {{item.ingredientCount || 0}} 项 · {{item.visibility === 'PUBLIC' ? '公开' : '私有'}}</view>
+      </view>
+      <view wx:if="{{item.description}}" class="subtitle">{{item.description}}</view>
+    </view>
+    <view wx:if="{{!loading && recipes.length === 0}}" class="subtitle">暂无食谱，点右上角新建</view>
+  </view>
+
+  <view class="card menu-card">
+    <view class="menu-item" bindtap="onFavorites">
+      <text>我的收藏</text>
+      <text class="arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="onClearCache">
+      <text>清除本地缓存</text>
+      <text class="arrow">›</text>
+    </view>
+    <view class="menu-item danger" bindtap="onDeactivate">
+      <text>注销账号</text>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <view class="card">
     <view class="btn-secondary" bindtap="onRefresh">刷新信息</view>
     <view class="btn-primary" style="margin-top: 24rpx;" bindtap="onLogout">退出登录</view>
   </view>

@@ -216,6 +216,8 @@ CREATE TABLE `recipe_tag` (
   `id`          BIGINT       NOT NULL AUTO_INCREMENT,
   `name`        VARCHAR(32)  NOT NULL COMMENT '标签名',
   `is_system`   TINYINT      NOT NULL DEFAULT 0 COMMENT '系统标签',
+  `tag_scope`   VARCHAR(16)  NOT NULL DEFAULT 'PUBLIC' COMMENT 'PUBLIC=公共(后台建) PRIVATE=私人(用户建,仅私有食谱)',
+  `creator_id`  BIGINT       DEFAULT NULL COMMENT '私人标签创建者',
   `created_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `deleted`     TINYINT      NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
@@ -265,3 +267,70 @@ CREATE TABLE `coop_session_draft` (
   UNIQUE KEY `uk_session_user` (`session_id`, `user_id`),
   KEY `idx_session` (`session_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='会话草稿（每用户每会话一行）';
+
+-- ============================================================
+-- M5 社交模块表
+-- ============================================================
+CREATE TABLE `recipe_like` (
+  `id`          BIGINT   NOT NULL AUTO_INCREMENT,
+  `user_id`     BIGINT   NOT NULL COMMENT '点赞用户',
+  `recipe_id`   BIGINT   NOT NULL COMMENT '食谱',
+  `created_at`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `deleted`     TINYINT  NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_recipe` (`user_id`, `recipe_id`),
+  KEY `idx_recipe` (`recipe_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='食谱点赞';
+
+CREATE TABLE `favorite_group` (
+  `id`         BIGINT      NOT NULL AUTO_INCREMENT,
+  `user_id`    BIGINT      NOT NULL COMMENT '归属用户',
+  `name`       VARCHAR(32) NOT NULL COMMENT '分组名',
+  `sort_order` INT         NOT NULL DEFAULT 0,
+  `created_at` DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `deleted`    TINYINT     NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='收藏分组';
+
+CREATE TABLE `favorite` (
+  `id`          BIGINT   NOT NULL AUTO_INCREMENT,
+  `user_id`     BIGINT   NOT NULL COMMENT '收藏用户',
+  `recipe_id`   BIGINT   NOT NULL COMMENT '食谱',
+  `group_id`    BIGINT   DEFAULT NULL COMMENT '收藏分组(可空)',
+  `created_at`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `deleted`     TINYINT  NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_recipe` (`user_id`, `recipe_id`),
+  KEY `idx_group` (`group_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='食谱收藏';
+
+CREATE TABLE `report` (
+  `id`          BIGINT       NOT NULL AUTO_INCREMENT,
+  `reporter_id` BIGINT       NOT NULL COMMENT '举报人',
+  `target_type` VARCHAR(16)  NOT NULL COMMENT 'RECIPE/USER',
+  `target_id`   BIGINT       NOT NULL COMMENT '对象ID',
+  `reason`      VARCHAR(255) NOT NULL COMMENT '举报理由',
+  `status`      VARCHAR(16)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/RESOLVED/REJECTED',
+  `handled_by`  BIGINT       DEFAULT NULL COMMENT '处理管理员',
+  `handled_at`  DATETIME     DEFAULT NULL,
+  `created_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `deleted`     TINYINT      NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='举报';
+
+-- ============================================================
+-- M6 食谱版本快照
+-- ============================================================
+CREATE TABLE `recipe_version_snapshot` (
+  `id`          BIGINT   NOT NULL AUTO_INCREMENT,
+  `recipe_id`   BIGINT   NOT NULL,
+  `version`     INT      NOT NULL COMMENT '对应食谱版本号',
+  `snapshot`    JSON     NOT NULL COMMENT '完整内容快照(name/desc/servings/blocks/tags)',
+  `created_by`  BIGINT   DEFAULT NULL,
+  `created_at`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `deleted`     TINYINT  NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_recipe_version` (`recipe_id`, `version`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='食谱版本快照';

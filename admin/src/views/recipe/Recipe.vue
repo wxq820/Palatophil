@@ -22,6 +22,7 @@
             <el-option label="已通过" :value="1" />
             <el-option label="已拒绝" :value="2" />
           </el-select>
+          <el-checkbox v-model="query.orphan" @change="load(1)">只看孤儿</el-checkbox>
           <el-button type="primary" @click="load(1)">查询</el-button>
           <el-button type="success" @click="onCreate">新建食谱</el-button>
         </div>
@@ -29,28 +30,33 @@
     </template>
 
     <el-table :data="rows" v-loading="loading" stripe border>
-      <el-table-column prop="id" label="ID" width="80" />
-      <el-table-column prop="name" label="食谱名" min-width="160" show-overflow-tooltip />
-      <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip />
-      <el-table-column prop="version" label="版本" width="70" />
-      <el-table-column prop="servings" label="基准份数" width="90" />
-      <el-table-column label="可见性" width="90">
+      <el-table-column prop="id" label="ID" width="70" />
+      <el-table-column prop="name" label="食谱名" min-width="140" show-overflow-tooltip />
+      <el-table-column prop="description" label="描述" min-width="120" show-overflow-tooltip />
+      <el-table-column prop="version" label="版本" width="60" />
+      <el-table-column prop="servings" label="份数" width="70" />
+      <el-table-column label="可见性" width="84">
         <template #default="{ row }">
           <el-tag :type="VISIBILITY[row.visibility]?.type" size="small">
             {{ VISIBILITY[row.visibility]?.label || row.visibility }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="审核状态" width="110">
+      <el-table-column label="审核" width="96">
         <template #default="{ row }">
           <el-tag :type="AUDIT_STATUS[row.auditStatus]?.type" size="small">
             {{ AUDIT_STATUS[row.auditStatus]?.label || '-' }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="ownerNickname" label="创建者" width="120" />
-      <el-table-column prop="ingredientCount" label="食材数" width="80" />
-      <el-table-column label="操作" width="340" fixed="right">
+      <el-table-column label="创建者" width="110" show-overflow-tooltip>
+        <template #default="{ row }">
+          <el-tag v-if="!row.ownerId" size="small" type="danger">孤儿</el-tag>
+          <span v-else>{{ row.ownerNickname }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="ingredientCount" label="食材数" width="70" />
+      <el-table-column label="操作" width="270">
         <template #default="{ row }">
           <el-button type="primary" size="small" @click="view(row)">查看</el-button>
           <el-button type="warning" size="small" @click="onEdit(row)">编辑</el-button>
@@ -58,6 +64,7 @@
           <el-button v-if="row.auditStatus === 0" type="success" size="small" @click="audit(row, 1)">通过</el-button>
           <el-button v-if="row.auditStatus === 0" type="danger" size="small" @click="audit(row, 2)">拒绝</el-button>
           <el-button v-if="row.auditStatus !== 1" type="success" size="small" @click="audit(row, 1)">改通过</el-button>
+          <el-button v-if="!row.ownerId" type="warning" size="small" @click="transfer(row)">转让</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -99,12 +106,13 @@ import { reactive, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { recipeApi, VISIBILITY, AUDIT_STATUS } from '@/api/recipe'
+import { userApi } from '@/api/user'
 
 const router = useRouter()
 const rows = ref([])
 const total = ref(0)
 const loading = ref(false)
-const query = reactive({ page: 1, size: 20, keyword: '', visibility: '', auditStatus: 1 })
+const query = reactive({ page: 1, size: 20, keyword: '', visibility: '', auditStatus: 1, orphan: false })
 const detailVisible = ref(false)
 const current = ref(null)
 
@@ -117,7 +125,8 @@ async function load(p) {
       size: query.size,
       keyword: query.keyword || undefined,
       visibility: query.visibility || undefined,
-      auditStatus: query.auditStatus
+      auditStatus: query.auditStatus,
+      orphan: query.orphan || undefined
     })
     rows.value = data.records || []
     total.value = data.total || 0
@@ -147,6 +156,20 @@ function onCreate() {
 
 function onEdit(row) {
   router.push({ path: '/recipe/edit', query: { id: row.id } })
+}
+
+async function transfer(row) {
+  let users = []
+  try { users = await userApi.list() } catch (e) { return }
+  const { value } = await ElMessageBox.prompt(
+    '把孤儿食谱「' + row.name + '」转让给用户 ID:',
+    '转让食谱',
+    { inputValue: String(users.find(u => u.role === 'ADMIN')?.id || '') }
+  )
+  if (!value) return
+  await recipeApi.transfer(row.id, Number(value))
+  ElMessage.success('已转让')
+  load()
 }
 
 async function onCopy(row) {

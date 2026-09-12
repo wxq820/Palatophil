@@ -21,7 +21,7 @@
     <view wx:for="{{form.blocks}}" wx:for-item="block" wx:key="tmpId" class="block">
       <view class="row">
         <input class="field" placeholder="块名（如 主料）" value="{{block.name}}" bindinput="onBlockField" data-tmp="{{block.tmpId}}" data-key="name" />
-        <view class="btn-danger" bindtap="onRemoveBlock" data-tmp="{{block.tmpId}}">删块</view>
+        <view class="btn-del-block" bindtap="onRemoveBlock" data-tmp="{{block.tmpId}}">删除此块</view>
       </view>
       <view wx:for="{{block.ingredients}}" wx:for-item="ing" wx:key="tmpId" class="ingredient-item">
         <view class="name" bindtap="onPickIngredient" data-btmp="{{block.tmpId}}" data-itmp="{{ing.tmpId}}">
@@ -39,8 +39,40 @@
   </view>
 
   <view class="card">
-    <view class="btn-primary" bindtap="onSave">保存</view>
-    <view wx:if="{{recipeId}}" class="btn-danger" style="margin-top: 16rpx;" bindtap="onDelete">删除</view>
+    <view class="title">标签</view>
+    <view class="subtitle">公开食谱只能用公共标签；私人标签(标"私")仅私有食谱可用</view>
+    <view class="tag-list">
+      <view
+        wx:for="{{tags}}"
+        wx:key="id"
+        class="tag-chip {{selectedTagIds.indexOf(item.id) >= 0 ? 'sel' : ''}} {{item.tagScope === 'PRIVATE' ? 'priv' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onToggleTag"
+      >{{item.name}}{{item.tagScope === 'PRIVATE' ? ' ·私' : ''}}</view>
+      <view class="tag-chip add" bindtap="onAddPrivateTag">+ 私人标签</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="title">封面</view>
+    <view class="cover-row">
+      <image wx:if="{{form.coverImage}}" class="cover-img" src="{{form.coverImage}}" mode="aspectFill" bindtap="onChooseCover" />
+      <view wx:else class="cover-empty" bindtap="onChooseCover">+ 上传封面</view>
+      <view class="cover-tip">压缩后 ≤2MB\njpg / png / webp</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="btn-row">
+      <view wx:if="{{recipeId}}" class="btn-danger" bindtap="onDelete">删除</view>
+      <button wx:if="{{recipeId}}" class="btn-share" open-type="share">分享</button>
+      <view wx:if="{{!recipeId}}" class="btn-ghost" bindtap="onShowVersions">历史版本</view>
+    </view>
+    <view class="btn-row">
+      <view class="btn-primary grow" bindtap="onSave">保存</view>
+      <view class="btn-secondary grow" bindtap="onAddToOrder">添加到采购单</view>
+    </view>
+    <view wx:if="{{recipeId}}" class="ver-link" bindtap="onShowVersions">历史版本 / 回滚 ›</view>
   </view>
 </view>
 

@@ -32,14 +32,27 @@ Page({
     const isOwner = query.isOwner === '1' || query.isOwner === '1';
     this.setData({ sessionId, shareToken, isOwner });
 
-    const user = app.globalData.user;
-    if (user) this.setData({ myUserId: user.id });
-
-    this.loadSession(sessionId);
-    this.loadIngredients();
-    this.connectWS();
-    this.startAutoSave();
-    this.startCountdown();
+    // 分享卡片被动入口:未登录先静默登录,再凭 shareToken 自动入会
+    const boot = async () => {
+      if (query.join === '1' && shareToken) {
+        try {
+          if (!app.globalData.token) await require('../../utils/auth').wxLogin();
+          await api.sessionJoin({ shareToken });
+          wx.showToast({ title: '已加入会话', icon: 'success' });
+        } catch (e) {
+          // 已在会话中/会话已结束等情况,继续尝试加载
+          console.warn('auto join failed', e);
+        }
+      }
+      const user = app.globalData.user;
+      if (user) this.setData({ myUserId: user.id });
+      this.loadSession(sessionId);
+      this.loadIngredients();
+      this.connectWS();
+      this.startAutoSave();
+      this.startCountdown();
+    };
+    boot();
   },
 
   onUnload() {
@@ -398,19 +411,42 @@ Page({
   async onCloseSession() {
     wx.showModal({
       title: '确认关闭',
-      content: '关闭后所有人将被移出会话',
+      content: '关闭后所有人将被移出会话，可直接生成采购清单',
       success: async res => {
         if (!res.confirm) return;
         try {
           await api.sessionClose(this.data.sessionId);
           ws.send({ type: 'leave', sessionId: this.data.sessionId });
-          wx.showToast({ title: '会话已关闭', icon: 'none' });
-          setTimeout(() => wx.navigateBack(), 800);
+          // 关闭后顺势生成采购清单
+          wx.showModal({
+            title: '生成采购清单',
+            content: '会话已关闭，是否立即合并各成员用量生成采购清单？',
+            success: async r2 => {
+              if (!r2.confirm) {
+                setTimeout(() => wx.navigateBack(), 300);
+                return;
+              }
+              try {
+                const order = await api.orderGenerate(this.data.sessionId);
+                wx.redirectTo({ url: `/pages/order-detail/order-detail?id=${order.id}` });
+              } catch (e) {
+                wx.navigateBack();
+              }
+            }
+          });
         } catch (e) {
           wx.showToast({ title: e.message || '关闭失败', icon: 'none' });
         }
       }
     });
+  },
+
+  // 分享给朋友(卡片点开直接进会话并自动入会)
+  onShareAppMessage() {
+    return {
+      title: (this.data.session && this.data.session.title || '备菜会话') + ' · 来一起备菜',
+      path: `/pages/session-edit/session-edit?id=${this.data.sessionId}&shareToken=${this.data.shareToken}&join=1`
+    };
   },
 
   // 复制分享码

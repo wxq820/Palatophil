@@ -45,3 +45,6 @@ knife4j:
     language: zh_cn
   basic:
     enable: false
+
+app:
+  upload-dir: ./uploads

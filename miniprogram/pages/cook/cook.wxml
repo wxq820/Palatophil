@@ -1,0 +1,116 @@
+<!-- pages/cook/cook.wxml -->
+<!-- 需求基线:docs/K系数换算需求说明.md -->
+<view class="container">
+  <view class="card">
+    <view class="title-row">
+      <view class="title">{{name || '烹饪换算'}}</view>
+      <view class="head-actions">
+        <view class="fav-btn {{favorited ? 'on' : ''}}" bindtap="onFavoriteTap">{{favorited ? '★ 已收藏' : '☆ 收藏'}}</view>
+        <view class="reset-btn" bindtap="onReset">重置</view>
+        <view class="reset-btn" bindtap="onMoreTap">···</view>
+      </view>
+    </view>
+    <view class="author-row" wx:if="{{ownerId}}">
+      <text class="author-name">作者：{{ownerNickname}}</text>
+      <view class="follow-btn {{following ? 'on' : ''}}" bindtap="onFollowTap">{{following ? '已关注' : '+ 关注'}}</view>
+    </view>
+    <view class="subtitle">标准 {{standardServings}} 份 · 标记主料(有限的料)填入实际量,辅料按 K 自动换算</view>
+
+    <view class="servings-row">
+      <view class="servings-label">实际份数</view>
+      <view class="stepper">
+        <view class="step-btn" bindtap="onMinus">−</view>
+        <input
+          class="step-input"
+          type="number"
+          value="{{actualServings}}"
+          bindinput="onServingsInput"
+        />
+        <view class="step-btn" bindtap="onPlus">+</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="card subtitle">加载中...</view>
+
+  <view wx:for="{{blocks}}" wx:key="id" wx:for-item="block" wx:for-index="bIdx" class="card block-card">
+    <view class="block-head">
+      <view class="block-name">{{block.name}}</view>
+      <view class="head-right">
+        <view class="unit-chip" data-b="{{bIdx}}" bindtap="onUnitTap">单位：{{block.unitLabel}}</view>
+        <view class="k-badge">K = {{block.kStr}}</view>
+      </view>
+    </view>
+
+    <view class="split">
+      <!-- 左:标准菜谱(标记主/辅) -->
+      <view class="col">
+        <view class="col-title">标准</view>
+        <view class="thead">
+          <view class="c-name">食材</view>
+          <view class="c-amt">用量</view>
+          <view class="c-flag">主辅</view>
+        </view>
+        <view
+          wx:for="{{block.ingredients}}"
+          wx:for-item="ing"
+          wx:for-index="iIdx"
+          wx:key="ingredientId"
+          class="trow"
+        >
+          <view class="c-name">
+            <view class="ing-name">{{ing.ingredientName}}</view>
+            <view wx:if="{{ing.note}}" class="ing-note">{{ing.note}}</view>
+          </view>
+          <view class="c-amt">{{ing.stdDisp}}{{block.unitLabel}}</view>
+          <view
+            class="c-flag toggle {{ing.isMain ? 'on' : ''}}"
+            data-b="{{bIdx}}"
+            data-i="{{iIdx}}"
+            bindtap="onToggleMain"
+          >{{ing.isMain ? '主' : '辅'}}</view>
+        </view>
+      </view>
+
+      <!-- 右:实时换算(主料输入,辅料自动) -->
+      <view class="col col-right">
+        <view class="col-title">实际</view>
+        <view class="thead">
+          <view class="c-name">食材</view>
+          <view class="c-amt-wide">实际量</view>
+        </view>
+        <view
+          wx:for="{{block.ingredients}}"
+          wx:for-item="ing"
+          wx:for-index="iIdx"
+          wx:key="ingredientId"
+          class="trow"
+        >
+          <view class="c-name">{{ing.ingredientName}}</view>
+          <view class="c-amt-wide">
+            <block wx:if="{{ing.isMain}}">
+              <input
+                class="main-input"
+                type="digit"
+                value="{{ing.input}}"
+                placeholder="填实际克数"
+                placeholder-class="main-placeholder"
+                data-b="{{bIdx}}"
+                data-i="{{iIdx}}"
+                bindinput="onMainInput"
+              />
+              <text class="unit">g</text>
+            </block>
+            <text wx:elif="{{ing.actualStr}}" class="auto-amt">{{ing.actualStr}}{{block.unitLabel}}</text>
+            <text wx:else class="auto-amt dim">—</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-btns">
+    <view class="btn-secondary half" bindtap="onAddToOrder">添加到采购单</view>
+    <view class="btn-secondary half" bindtap="onEditRecipe">编辑此食谱</view>
+  </view>
+</view>

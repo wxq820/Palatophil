@@ -1,0 +1,8 @@
+<!-- pages/error/error.wxml -->
+<view class="wrap">
+  <view class="icon">{{icon}}</view>
+  <view class="title">{{title}}</view>
+  <view class="tip">{{tip}}</view>
+  <view class="btn-primary retry" bindtap="onRetry">重试</view>
+  <view class="home-link" bindtap="onHome">回首页</view>
+</view>

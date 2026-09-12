@@ -22,7 +22,9 @@ Page({
     pickerVisible: false,
     pickerKeyword: '',
     pickerFiltered: [],
-    pickerTarget: null
+    pickerTarget: null,
+    tags: [],
+    selectedTagIds: []
   },
 
   onLoad(query) {
@@ -34,6 +36,39 @@ Page({
       wx.setNavigationBarTitle({ title: '新建食谱' });
     }
     this.loadIngredients();
+    this.loadTags();
+  },
+
+  async loadTags() {
+    try {
+      this.setData({ tags: await api.tagList() || [] });
+    } catch (e) { console.error('load tags failed', e); }
+  },
+
+  onToggleTag(e) {
+    const id = Number(e.currentTarget.dataset.id);
+    const sel = this.data.selectedTagIds;
+    const next = sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id];
+    this.setData({ selectedTagIds: next });
+  },
+
+  async onAddPrivateTag() {
+    wx.showModal({
+      title: '新建私人标签',
+      editable: true,
+      placeholderText: '标签名(仅私有食谱可用)',
+      success: async res => {
+        if (!res.confirm || !res.content || !res.content.trim()) return;
+        try {
+          const t = await api.tagCreatePrivate(res.content.trim());
+          this.setData({
+            tags: [...this.data.tags, t],
+            selectedTagIds: [...this.data.selectedTagIds, t.id]
+          });
+          wx.showToast({ title: '已创建并选中', icon: 'none' });
+        } catch (e) { /* request 层已 toast */ }
+      }
+    });
   },
 
   async loadDetail(id) {
@@ -59,12 +94,14 @@ Page({
         form: {
           name: r.name || '',
           description: r.description || '',
+          coverImage: r.coverImage || '',
           visibility: r.visibility || 'PRIVATE',
           servings: r.servings || 2,
           blocks: blocks.length ? blocks : [{ tmpId: nextTmp(), name: '主料', blockType: 'SINGLE', sortOrder: 0, ingredients: [] }]
         },
         visibilityIndex: r.visibility === 'PUBLIC' ? 1 : 0
       });
+      this.setData({ selectedTagIds: (r.tags || []).map(t => t.id) });
     } catch (e) {
       console.error('load recipe failed', e);
     }
@@ -251,6 +288,7 @@ Page({
     return {
       name: form.name.trim(),
       description: form.description || '',
+      coverImage: form.coverImage || '',
       visibility: form.visibility,
       servings: Number(form.servings) || 1,
       blocks: form.blocks.map((b, idx) => ({
@@ -265,7 +303,7 @@ Page({
             note: i.note || ''
           }))
       })),
-      tagIds: []
+      tagIds: this.data.selectedTagIds
     };
   },
 
@@ -295,6 +333,113 @@ Page({
       const msg = (e && (e.message || e.errMsg)) || '';
       wx.showToast({ title: msg.includes('bad SQL') ? '后端 SQL 错误' : '保存失败', icon: 'none' });
     }
+  },
+
+  // === 封面上传(压缩,≤2MB) ===
+  onChooseCover() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sizeType: ['compressed'],
+      success: async res => {
+        const file = res.tempFiles[0];
+        if (file.size > 2 * 1024 * 1024) {
+          wx.showToast({ title: '压缩后仍超过 2MB,请换图', icon: 'none' });
+          return;
+        }
+        wx.showLoading({ title: '上传中' });
+        try {
+          const url = await api.uploadImage(file.tempFilePath);
+          this.setData({ 'form.coverImage': url });
+          wx.hideLoading();
+          wx.showToast({ title: '已上传', icon: 'success' });
+        } catch (e) {
+          wx.hideLoading();
+          wx.showToast({ title: '上传失败', icon: 'none' });
+        }
+      }
+    });
+  },
+
+  // === 分享给朋友(落到烹饪换算页) ===
+  onShareAppMessage() {
+    if (!this.data.recipeId) {
+      return { title: this.data.form.name || '无定珍食谱', path: '/pages/home/home' };
+    }
+    return {
+      title: this.data.form.name || '来看这道菜',
+      path: `/pages/cook/cook?id=${this.data.recipeId}`
+    };
+  },
+
+  // === 添加到采购单(标准用量并入 OPEN 采购单) ===
+  async onAddToOrder() {
+    const items = [];
+    for (const b of this.data.form.blocks) {
+      for (const i of b.ingredients) {
+        if (i.ingredientId && Number(i.amountG) > 0) {
+          items.push({ ingredientId: i.ingredientId, amountG: Number(i.amountG) });
+        }
+      }
+    }
+    if (items.length === 0) {
+      wx.showToast({ title: '先添加食材再并入', icon: 'none' });
+      return;
+    }
+    let orders = [];
+    try {
+      const page = await api.orderMy({ page: 1, size: 50 });
+      orders = (page.records || []).filter(o => o.status === 'OPEN');
+    } catch (e) {}
+    const names = ['🆕 新建一张采购单', ...orders.slice(0, 5).map(o => o.title + ' (#' + o.id + ')')];
+    wx.showActionSheet({
+      itemList: names,
+      success: async res => {
+        try {
+          let orderId;
+          if (res.tapIndex === 0) {
+            const created = await api.orderCreate(this.data.form.name ? this.data.form.name + ' · 采购单' : '我的采购单');
+            orderId = created.id;
+          } else {
+            orderId = orders[res.tapIndex - 1].id;
+          }
+          await api.orderMergeItems(orderId, items);
+          wx.showModal({ title: '已并入采购单', content: items.length + ' 种食材已并入', showCancel: false });
+        } catch (e) { /* request 层已 toast */ }
+      }
+    });
+  },
+
+  // === 历史版本 ===
+  async onShowVersions() {
+    if (!this.data.recipeId) {
+      wx.showToast({ title: '先保存才有历史版本', icon: 'none' });
+      return;
+    }
+    let versions = [];
+    try { versions = await api.recipeVersions(this.data.recipeId) || []; } catch (e) { return; }
+    if (versions.length === 0) {
+      wx.showToast({ title: '暂无历史版本', icon: 'none' });
+      return;
+    }
+    wx.showActionSheet({
+      itemList: versions.slice(0, 6).map(v => `v${v.version} · ${v.createdAt || ''}`),
+      success: async res => {
+        const v = versions[res.tapIndex];
+        wx.showModal({
+          title: `回滚到 v${v.version}`,
+          content: '回滚会把该版本内容另存为一个新版本,当前版本不受影响',
+          success: async r2 => {
+            if (!r2.confirm) return;
+            try {
+              await api.recipeRollback(this.data.recipeId, v.version);
+              wx.showToast({ title: '已回滚', icon: 'success' });
+              this.loadDetail(this.data.recipeId);
+            } catch (e) { /* request 层已 toast */ }
+          }
+        });
+      }
+    });
   },
 
   onDelete() {

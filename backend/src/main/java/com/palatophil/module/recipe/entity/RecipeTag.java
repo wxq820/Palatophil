@@ -16,6 +16,9 @@ public class RecipeTag {
     private Long id;
     private String name;
     private Integer isSystem;
+    /** PUBLIC=公共(后台建) PRIVATE=私人(用户建,仅私有食谱) */
+    private String tagScope;
+    private Long creatorId;
     private LocalDateTime createdAt;
     @TableLogic
     private Integer deleted;

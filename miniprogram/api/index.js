@@ -34,6 +34,9 @@ module.exports = {
   },
 
   // 食谱
+  recipeRandom(limit = 12) {
+    return request({ url: '/api/recipes/random', data: { limit } });
+  },
   recipePage({ page = 1, size = 20, keyword, visibility, auditStatus } = {}) {
     return request({
       url: '/api/recipes',
@@ -42,6 +45,9 @@ module.exports = {
   },
   recipeDetail(id) {
     return request({ url: `/api/recipes/${id}` });
+  },
+  recipeScale(id, servings) {
+    return request({ url: `/api/recipes/${id}/scale`, data: { servings } });
   },
   recipeCreate(data) {
     return request({ url: '/api/recipes', method: 'POST', data });
@@ -54,6 +60,105 @@ module.exports = {
   },
   recipeCopy(id) {
     return request({ url: `/api/recipes/${id}/copy`, method: 'POST' });
+  },
+
+  // === 标签 ===
+  tagList() {
+    return request({ url: '/api/recipe-tags' });
+  },
+  tagCreatePrivate(name) {
+    return request({ url: '/api/recipe-tags/private', method: 'POST', data: { name } });
+  },
+
+  // === 社交 ===
+  likeToggle(recipeId) {
+    return request({ url: `/api/social/likes/${recipeId}`, method: 'POST' });
+  },
+  favoriteToggle(recipeId, groupId) {
+    const qs = groupId ? `?groupId=${groupId}` : '';
+    return request({ url: `/api/social/favorites/${recipeId}${qs}`, method: 'POST' });
+  },
+  favGroups() {
+    return request({ url: '/api/social/fav-groups' });
+  },
+  favGroupCreate(name) {
+    return request({ url: '/api/social/fav-groups', method: 'POST', data: { name } });
+  },
+  favGroupRename(id, name) {
+    return request({ url: `/api/social/fav-groups/${id}`, method: 'PUT', data: { name } });
+  },
+  favGroupDelete(id) {
+    return request({ url: `/api/social/fav-groups/${id}`, method: 'DELETE' });
+  },
+  myFavorites(groupId) {
+    return request({ url: '/api/social/favorites', data: { groupId } });
+  },
+  followToggle(userId) {
+    return request({ url: `/api/social/follows/${userId}`, method: 'POST' });
+  },
+  reportCreate(targetType, targetId, reason) {
+    return request({ url: '/api/social/reports', method: 'POST', data: { targetType, targetId, reason } });
+  },
+
+  // === 版本 ===
+  recipeVersions(id) {
+    return request({ url: `/api/recipes/${id}/versions` });
+  },
+  recipeVersionDetail(id, version) {
+    return request({ url: `/api/recipes/${id}/versions/${version}` });
+  },
+  recipeRollback(id, version) {
+    return request({ url: `/api/recipes/${id}/rollback/${version}`, method: 'POST' });
+  },
+
+  // === 账号 ===
+  deactivate() {
+    return request({ url: '/api/users/deactivate', method: 'POST' });
+  },
+
+  // === 采购单并入 ===
+  orderMergeItems(orderId, items) {
+    return request({ url: `/api/orders/${orderId}/merge-items`, method: 'POST', data: { items } });
+  },
+
+  // === 上传 ===
+  uploadImage(filePath) {
+    return new Promise((resolve, reject) => {
+      wx.uploadFile({
+        url: getApp().globalData.baseUrl + '/api/upload/image',
+        filePath,
+        name: 'file',
+        header: getApp().globalData.token ? { Authorization: 'Bearer ' + getApp().globalData.token } : {},
+        success: (res) => {
+          try {
+            const body = JSON.parse(res.data || '{}');
+            if (body.code === 0) resolve(body.data.url);
+            else reject(body);
+          } catch (e) { reject(e); }
+        },
+        fail: reject
+      });
+    });
+  },
+
+  // === 采购单 ===
+  orderCreate(title) {
+    return request({ url: '/api/orders', method: 'POST', data: { title } });
+  },
+  orderGenerate(sessionId) {
+    return request({ url: '/api/orders/generate', method: 'POST', data: { sessionId } });
+  },
+  orderMy({ page = 1, size = 20 } = {}) {
+    return request({ url: '/api/orders/my', data: { page, size } });
+  },
+  orderDetail(id) {
+    return request({ url: `/api/orders/${id}` });
+  },
+  orderUpdateItem(orderId, itemId, data) {
+    return request({ url: `/api/orders/${orderId}/items/${itemId}`, method: 'PUT', data });
+  },
+  orderStatus(orderId, status) {
+    return request({ url: `/api/orders/${orderId}/status`, method: 'PUT', data: { status } });
   },
 
   // === 协同会话 ===

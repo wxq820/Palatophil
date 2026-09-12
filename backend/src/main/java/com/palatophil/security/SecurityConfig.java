@@ -39,6 +39,7 @@ public class SecurityConfig {
             "/v3/api-docs/**",
             "/favicon.ico",
             "/error",
+            "/uploads/**",
             "/ws/**"
     };
 
