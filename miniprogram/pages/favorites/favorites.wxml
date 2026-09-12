@@ -1,0 +1,40 @@
+<!-- pages/favorites/favorites.wxml -->
+<view class="container">
+  <view class="card">
+    <view class="title-row">
+      <view class="title">我的收藏</view>
+      <view class="btn-new" bindtap="onCreateGroup">+ 新建分组</view>
+    </view>
+    <view class="scope-row">
+      <view class="scope-chip {{scope === 'all' ? 'on' : ''}}" data-scope="all" bindtap="onScopeTap">全部</view>
+      <view class="scope-chip {{scope === 'none' ? 'on' : ''}}" data-scope="none" bindtap="onScopeTap">未分组</view>
+      <view
+        wx:for="{{groups}}"
+        wx:key="id"
+        class="scope-chip {{scope === 'group:' + item.id ? 'on' : ''}}"
+        data-scope="group:{{item.id}}"
+        bindtap="onScopeTap"
+      >{{item.name}}</view>
+    </view>
+    <view wx:if="{{groups.length}}" class="manage-row">
+      <text class="manage-tip">长按分组名可管理 → 点分组名切换,右侧 ⚙ 管理：</text>
+      <view class="manage-list">
+        <view wx:for="{{groups}}" wx:key="id" class="manage-item" data-id="{{item.id}}" bindtap="onManageGroup">⚙ {{item.name}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="card subtitle">加载中...</view>
+  <view wx:elif="{{favorites.length === 0}}" class="card subtitle">这个范围里还没有收藏，去首页看到喜欢的菜点「☆ 收藏」吧</view>
+
+  <view wx:for="{{favorites}}" wx:key="id" class="card fav-item">
+    <view class="fav-main" data-recipe-id="{{item.recipeId}}" bindtap="onFavTap">
+      <view class="fav-name">{{item.recipe.name}}</view>
+      <view class="meta">{{item.recipe.ownerNickname || '匿名'}} · {{item.recipe.servings || 1}}人份</view>
+    </view>
+    <view class="fav-actions">
+      <view class="fav-btn" data-recipe-id="{{item.recipeId}}" catchtap="onMove">移动</view>
+      <view class="fav-btn danger" data-recipe-id="{{item.recipeId}}" catchtap="onUnfavorite">取消收藏</view>
+    </view>
+  </view>
+</view>
