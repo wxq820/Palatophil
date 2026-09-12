@@ -1,11 +1,35 @@
+<!-- pages/order/order.wxml -->
 <view class="container">
   <view class="card">
-    <view class="title">采购清单</view>
-    <view class="subtitle">食材自动去重合并 · 实时计算总价</view>
-    <view class="btn-secondary" bindtap="onGenerate">重新生成</view>
+    <view class="title-row">
+      <view>
+        <view class="title">采购清单</view>
+        <view class="subtitle">关闭会话后，各成员的实际用量按食材合并</view>
+      </view>
+      <view class="btn-primary gen-btn" bindtap="onGenerate">生成</view>
+    </view>
   </view>
 
-  <view class="card">
-    <view class="subtitle">暂无采购清单</view>
+  <view wx:if="{{loading}}" class="card subtitle">加载中...</view>
+
+  <view wx:elif="{{orders.length === 0}}" class="card subtitle">
+    暂无采购清单。发起备菜会话、邀请家人调整用量，关闭会话后在这里生成合并清单。
+  </view>
+
+  <view
+    wx:for="{{orders}}"
+    wx:key="id"
+    class="card order-item"
+    data-id="{{item.id}}"
+    bindtap="onOrderTap"
+  >
+    <view class="row">
+      <view class="order-title">{{item.title}}</view>
+      <view class="status-tag {{item.status === 'OPEN' ? 'st-open' : item.status === 'CONFIRMED' ? 'st-confirmed' : 'st-archived'}}">
+        {{item.status === 'OPEN' ? '待确认' : item.status === 'CONFIRMED' ? '已确认' : '已归档'}}
+      </view>
+    </view>
+    <view class="meta">{{item.itemCount || 0}} 种食材 · {{item.createdAt || ''}}</view>
+    <view class="cost">已录价合计 <text class="cost-num">¥{{item.actualCost}}</text></view>
   </view>
 </view>

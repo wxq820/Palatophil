@@ -1,0 +1,57 @@
+<!-- pages/order-detail/order-detail.wxml -->
+<view class="container">
+  <view wx:if="{{loading}}" class="card subtitle">加载中...</view>
+  <block wx:elif="{{order}}">
+    <view class="card">
+      <view class="head-row">
+        <view class="title">{{order.title}}</view>
+        <view class="status-tag {{order.status === 'OPEN' ? 'st-open' : order.status === 'CONFIRMED' ? 'st-confirmed' : 'st-archived'}}">
+          {{order.status === 'OPEN' ? '待确认' : order.status === 'CONFIRMED' ? '已确认' : '已归档'}}
+        </view>
+      </view>
+      <view class="subtitle">创建者：{{order.ownerNickname || '-'}} · {{order.createdAt || ''}}</view>
+      <view class="total-row">
+        <text>已录价合计</text>
+        <text class="total-num">¥{{order.actualCost}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="thead">
+        <view class="c-check"></view>
+        <view class="c-name">食材</view>
+        <view class="c-amt">用量</view>
+        <view class="c-price">单价(元/500g)</view>
+        <view class="c-sub">小计</view>
+      </view>
+      <view wx:for="{{order.items}}" wx:key="id" wx:for-index="idx" wx:for-item="item" class="trow">
+        <view
+          class="c-check check {{item.purchased ? 'checked' : ''}}"
+          data-idx="{{idx}}"
+          bindtap="onTogglePurchased"
+        >{{item.purchased ? '✓' : ''}}</view>
+        <view class="c-name {{item.purchased ? 'done' : ''}}">
+          {{item.ingredientName}}
+          <view class="amt-sub">{{item.amountG}}g</view>
+        </view>
+        <view class="c-amt {{item.purchased ? 'done' : ''}}">{{item.amountG}}g</view>
+        <view class="c-price">
+          <input
+            class="price-input"
+            type="digit"
+            value="{{item.unitPrice > 0 ? item.unitPrice : ''}}"
+            placeholder="未录"
+            data-idx="{{idx}}"
+            bindblur="onPriceBlur"
+            disabled="{{!isOwner || order.status === 'ARCHIVED'}}"
+          />
+        </view>
+        <view class="c-sub">{{item.subtotal > 0 ? '¥' + item.subtotal : '—'}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{isOwner && order.status === 'OPEN'}}" class="btn-primary" bindtap="onConfirm">确认清单</view>
+    <view wx:if="{{isOwner && order.status === 'CONFIRMED'}}" class="btn-secondary" bindtap="onArchive">归档（归档后只读）</view>
+    <view wx:if="{{order.status === 'ARCHIVED'}}" class="card subtitle" style="text-align:center;">已归档，永久只读</view>
+  </block>
+</view>

@@ -98,43 +98,54 @@ INSERT INTO `recipe_tag` (`name`, `is_system`) VALUES
 
 -- ============================================================
 -- 5. 示例食谱（3 个）
+--    食材 ID 对照: 西红柿1 土豆2 胡萝卜3 | 排骨12 | 鲈鱼15
+--                 盐24 酱油25 糖27 料酒28 八角30 | 葱44 姜45
 -- ============================================================
 
--- 食谱 1：西红柿炒蛋
+-- 食谱 1：西红柿炒蛋（2 人份）
 INSERT INTO `recipe` (`id`, `name`, `description`, `owner_id`, `visibility`, `audit_status`, `version`, `servings`)
 VALUES (1, '西红柿炒蛋', '经典家常菜，酸甜可口', 2, 'PUBLIC', 1, 1, 2);
 
 INSERT INTO `recipe_block` (`id`, `recipe_id`, `name`, `block_type`, `sort_order`)
-VALUES (1, 1, '主料', 'SINGLE', 1);
+VALUES (1, 1, '主料', 'SINGLE', 1), (2, 1, '辅料', 'SINGLE', 2);
 
 INSERT INTO `recipe_ingredient` (`recipe_id`, `block_id`, `ingredient_id`, `amount_g`) VALUES
   (1, 1, 1, 250.0),  -- 西红柿 250g
-  (1, 1, 42, 200.0); -- 鸡蛋 200g (约4个)
+  (1, 1, 40, 200.0), -- 鸡蛋 200g (约4个)
+  (1, 2, 44, 10.0),  -- 葱 10g
+  (1, 2, 24, 3.0),   -- 盐 3g
+  (1, 2, 27, 5.0);   -- 糖 5g
 
--- 食谱 2：土豆炖排骨
+-- 食谱 2：土豆炖排骨（3 人份）
 INSERT INTO `recipe` (`id`, `name`, `description`, `owner_id`, `visibility`, `audit_status`, `version`, `servings`)
 VALUES (2, '土豆炖排骨', '浓香软糯的家常炖菜', 2, 'PUBLIC', 1, 1, 3);
 
 INSERT INTO `recipe_block` (`id`, `recipe_id`, `name`, `block_type`, `sort_order`)
-VALUES (2, 2, '主料', 'SINGLE', 1);
+VALUES (3, 2, '主料', 'SINGLE', 1), (4, 2, '辅料', 'SINGLE', 2);
 
 INSERT INTO `recipe_ingredient` (`recipe_id`, `block_id`, `ingredient_id`, `amount_g`) VALUES
-  (2, 2, 11, 600.0),  -- 排骨 600g
-  (2, 2, 2,  450.0),  -- 土豆 450g
-  (2, 2, 3,  150.0),  -- 胡萝卜 150g
-  (2, 2, 25, 10.0);   -- 盐 10g
+  (2, 3, 12, 600.0), -- 排骨 600g
+  (2, 3, 2,  450.0), -- 土豆 450g
+  (2, 3, 3,  150.0), -- 胡萝卜 150g
+  (2, 4, 25, 15.0),  -- 酱油 15g
+  (2, 4, 28, 10.0),  -- 料酒 10g
+  (2, 4, 24, 4.0),   -- 盐 4g
+  (2, 4, 30, 2.0),   -- 八角 2g
+  (2, 4, 45, 10.0);  -- 姜 10g
 
--- 食谱 3：清蒸鲈鱼
+-- 食谱 3：清蒸鲈鱼（2 人份）
 INSERT INTO `recipe` (`id`, `name`, `description`, `owner_id`, `visibility`, `audit_status`, `version`, `servings`)
 VALUES (3, '清蒸鲈鱼', '清淡鲜美，保留食材原味', 2, 'PUBLIC', 1, 1, 2);
 
 INSERT INTO `recipe_block` (`id`, `recipe_id`, `name`, `block_type`, `sort_order`)
-VALUES (3, 3, '主料', 'SINGLE', 1);
+VALUES (5, 3, '主料', 'SINGLE', 1), (6, 3, '辅料', 'SINGLE', 2);
 
 INSERT INTO `recipe_ingredient` (`recipe_id`, `block_id`, `ingredient_id`, `amount_g`) VALUES
-  (3, 3, 16, 500.0),  -- 鲈鱼 500g
-  (3, 3, 47, 20.0),   -- 姜 20g
-  (3, 3, 46, 20.0);   -- 葱 20g
+  (3, 5, 15, 500.0), -- 鲈鱼 500g
+  (3, 6, 45, 20.0),  -- 姜 20g
+  (3, 6, 44, 20.0),  -- 葱 20g
+  (3, 6, 25, 15.0),  -- 酱油 15g
+  (3, 6, 28, 10.0);  -- 料酒 10g
 
 -- 标签关联
 INSERT INTO `recipe_tag_rel` (`recipe_id`, `tag_id`) VALUES
