@@ -260,6 +260,12 @@ public class SessionService {
                         .eq(CoopSessionMember::getDeleted, 0)) > 0;
     }
 
+    /** 是否为会话创建人（备注代管权限） */
+    public boolean isOwner(Long sessionId, Long userId) {
+        CoopSession s = sessionMapper.selectById(sessionId);
+        return s != null && s.getOwnerId() != null && s.getOwnerId().equals(userId);
+    }
+
     // -- helpers -------------------------------------------------------------
 
     private SessionVO toVO(CoopSession s) {

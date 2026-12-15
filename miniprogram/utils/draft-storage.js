@@ -44,14 +44,14 @@ function remove(sessionId) {
 }
 
 /**
- * 页面切前台时，检查草稿是否过期（> 7 天则丢弃）
+ * 页面切前台时，检查草稿是否过期（> 30 天则丢弃，对齐 V1.1 9.2）
  */
 function validate(sessionId) {
   const d = load(sessionId);
   if (!d) return null;
   const age = Date.now() - d.savedAt;
-  const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
-  if (age > SEVEN_DAYS) {
+  const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
+  if (age > THIRTY_DAYS) {
     remove(sessionId);
     return null;
   }

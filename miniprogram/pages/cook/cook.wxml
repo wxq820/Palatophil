@@ -93,13 +93,13 @@
                 class="main-input"
                 type="digit"
                 value="{{ing.input}}"
-                placeholder="填实际克数"
+                placeholder="填实际数量"
                 placeholder-class="main-placeholder"
                 data-b="{{bIdx}}"
                 data-i="{{iIdx}}"
                 bindinput="onMainInput"
               />
-              <text class="unit">g</text>
+              <text class="unit">{{block.unitLabel}}</text>
             </block>
             <text wx:elif="{{ing.actualStr}}" class="auto-amt">{{ing.actualStr}}{{block.unitLabel}}</text>
             <text wx:else class="auto-amt dim">—</text>

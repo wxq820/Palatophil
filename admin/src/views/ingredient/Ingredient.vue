@@ -59,11 +59,14 @@
           <el-button v-if="row.auditStatus === 0" type="success" size="small" @click="audit(row, 1)">通过</el-button>
           <el-button v-if="row.auditStatus === 0" type="danger"  size="small" @click="audit(row, 2)">拒绝</el-button>
           <el-button v-if="row.auditStatus !== 1" type="warning" size="small" @click="audit(row, 1)">改通过</el-button>
-          <el-popconfirm title="确认删除？" @confirm="remove(row)">
+          <el-popconfirm v-if="row.deletable !== false" title="确认删除？" @confirm="remove(row)">
             <template #reference>
               <el-button type="danger" size="small" plain>删除</el-button>
             </template>
           </el-popconfirm>
+          <el-tooltip v-else content="仍有菜谱引用该食材（含本人公开菜谱），暂不可删除">
+            <el-button type="danger" size="small" plain disabled>删除</el-button>
+          </el-tooltip>
         </template>
       </el-table-column>
     </el-table>

@@ -13,6 +13,10 @@ import com.palatophil.module.ingredient.dto.IngredientUpdateRequest;
 import com.palatophil.module.ingredient.dto.IngredientVO;
 import com.palatophil.module.ingredient.entity.StandardIngredient;
 import com.palatophil.module.ingredient.mapper.StandardIngredientMapper;
+import com.palatophil.module.recipe.entity.Recipe;
+import com.palatophil.module.recipe.entity.RecipeIngredient;
+import com.palatophil.module.recipe.mapper.RecipeIngredientMapper;
+import com.palatophil.module.recipe.mapper.RecipeMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -32,6 +36,8 @@ public class StandardIngredientService {
             "VEGETABLE", "MEAT", "AQUATIC", "GRAIN", "SEASONING", "DAIRY", "FRUIT", "OTHER");
 
     private final StandardIngredientMapper ingredientMapper;
+    private final RecipeIngredientMapper recipeIngredientMapper;
+    private final RecipeMapper recipeMapper;
 
     public PageResult<IngredientVO> page(long page, long size, String keyword, String category,
                                          Integer systemOnly, Integer auditStatus, Long ownerId) {
@@ -65,6 +71,7 @@ public class StandardIngredientService {
 
         Page<StandardIngredient> pg = ingredientMapper.selectPage(Page.of(page, size), q);
         List<IngredientVO> list = pg.getRecords().stream().map(this::toVO).toList();
+        applyDeletableFlags(list);
         return PageResult.of(pg.getTotal(), pg.getCurrent(), pg.getSize(), list);
     }
 
@@ -73,7 +80,10 @@ public class StandardIngredientService {
         if (e == null) {
             throw new BizException(ErrorCode.NOT_FOUND, "食材不存在");
         }
-        return toVO(e);
+        IngredientVO v = toVO(e);
+        v.setDeletable(e.getIsSystem() == 1
+                || (e.getOwnerId() == null || hasExternalReference(e.getId(), e.getOwnerId())));
+        return v;
     }
 
     @Transactional
@@ -151,7 +161,35 @@ public class StandardIngredientService {
         } else if (operatorId == null || !operatorId.equals(e.getOwnerId())) {
             throw new BizException(ErrorCode.FORBIDDEN, "只能删除自己的食材");
         }
+        // V1.1 5.3：外部用户引用（其可见食谱）或本人公开食谱引用时，禁止删除
+        if (!hasExternalReference(id, operatorId)) {
+            throw new BizException(ErrorCode.CONFLICT,
+                    "仍有菜谱引用该食材（含本人公开菜谱），暂不可删除");
+        }
         ingredientMapper.deleteById(id);
+    }
+
+    /**
+     * 判断食材是否可删除：所有未删引用对应的食谱均为此人的私有食谱。
+     * 系统食材、无引用、或引用仅来自本人私有食谱 → 可删。
+     */
+    private boolean hasExternalReference(Long ingredientId, Long ownerId) {
+        List<RecipeIngredient> refs = recipeIngredientMapper.selectList(
+                new LambdaQueryWrapper<RecipeIngredient>()
+                        .eq(RecipeIngredient::getIngredientId, ingredientId)
+                        .eq(RecipeIngredient::getDeleted, 0));
+        if (refs.isEmpty()) return true;
+        List<Long> recipeIds = refs.stream().map(RecipeIngredient::getRecipeId).distinct().toList();
+        List<Recipe> recipes = recipeMapper.selectBatchIds(recipeIds);
+        if (recipes.size() != recipeIds.size()) return true; // 引用了不存在/已删食谱，视为无有效约束
+        for (Recipe r : recipes) {
+            if (r.getDeleted() != null && r.getDeleted() == 1) continue;
+            if (ownerId == null || !ownerId.equals(r.getOwnerId())
+                    || !"PRIVATE".equalsIgnoreCase(r.getVisibility())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -184,6 +222,39 @@ public class StandardIngredientService {
         v.setUpdatedAt(e.getUpdatedAt() == null ? null : e.getUpdatedAt().toString());
         v.setAliases(parseAliases(e.getAliases()));
         return v;
+    }
+
+    /** 列表批量计算 deletable，避免每条食材重复查库（N+1） */
+    private void applyDeletableFlags(List<IngredientVO> list) {
+        List<Long> ids = list.stream().map(IngredientVO::getId).toList();
+        if (ids.isEmpty()) return;
+        List<RecipeIngredient> refs = recipeIngredientMapper.selectList(
+                new LambdaQueryWrapper<RecipeIngredient>()
+                        .in(RecipeIngredient::getIngredientId, ids)
+                        .eq(RecipeIngredient::getDeleted, 0));
+        java.util.Map<Long, List<Long>> refsByIngredient = refs.stream().collect(
+                java.util.stream.Collectors.groupingBy(RecipeIngredient::getIngredientId,
+                        java.util.stream.Collectors.mapping(RecipeIngredient::getRecipeId,
+                                java.util.stream.Collectors.toList())));
+        List<Long> allRecipeIds = refs.stream().map(RecipeIngredient::getRecipeId).distinct().toList();
+        java.util.Map<Long, Recipe> recipesById = allRecipeIds.isEmpty() ? java.util.Map.of()
+                : recipeMapper.selectBatchIds(allRecipeIds).stream()
+                        .collect(java.util.stream.Collectors.toMap(Recipe::getId, r -> r));
+        for (IngredientVO v : list) {
+            Long ownerId = v.getOwnerId();
+            List<Long> recipeIds = refsByIngredient.getOrDefault(v.getId(), List.of());
+            boolean blocked = false;
+            for (Long rid : recipeIds) {
+                Recipe r = recipesById.get(rid);
+                if (r == null || (r.getDeleted() != null && r.getDeleted() == 1)) continue;
+                if (ownerId == null || !ownerId.equals(r.getOwnerId())
+                        || !"PRIVATE".equalsIgnoreCase(r.getVisibility())) {
+                    blocked = true;
+                    break;
+                }
+            }
+            v.setDeletable(v.getIsSystem() == 1 || (ownerId == null || !blocked));
+        }
     }
 
     private void validateCategory(String cat) {

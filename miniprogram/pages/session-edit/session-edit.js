@@ -19,7 +19,10 @@ Page({
     remainingSeconds: 0,  // 剩余秒数
     editing: false,       // 是否正在编辑
     connected: false,     // WS 连接状态
-    myUserId: null
+    myUserId: null,
+    dishNotes: [],        // 会话菜品忌口备注（多人）
+    noteInput: '',
+    noteDishKey: ''
   },
 
   _autoSaveTimer: null,
@@ -118,9 +121,82 @@ Page({
         const remain = this.calcRemainingSeconds(session.expiresAt);
         this.setData({ remainingSeconds: remain });
       }
+
+      // 加载菜品忌口备注
+      this.loadDishNotes();
     } catch (e) {
       console.error('load session failed', e);
     }
+  },
+
+  async loadDishNotes() {
+    const { sessionId, session } = this.data;
+    if (!sessionId) return;
+    try {
+      const r = await api.dishNotes(sessionId, session && session.recipeId);
+      this.setData({ dishNotes: (r && r.data) || [] });
+    } catch (e) { /* 忽略：备注是辅助功能 */ }
+  },
+
+  onNoteInput(e) {
+    this.setData({ noteInput: e.detail.value });
+  },
+
+  async onAddNote() {
+    const { sessionId, session, noteInput, noteDishKey } = this.data;
+    const content = (noteInput || '').trim();
+    if (!content) {
+      wx.showToast({ title: '请输入备注内容', icon: 'none' });
+      return;
+    }
+    try {
+      await api.dishNoteAdd(sessionId, {
+        recipeId: session && session.recipeId,
+        dishKey: noteDishKey || '',
+        content
+      });
+      this.setData({ noteInput: '' });
+      this.loadDishNotes();
+      wx.showToast({ title: '已添加备注', icon: 'success' });
+    } catch (e) {
+      wx.showToast({ title: (e && e.message) || '添加失败', icon: 'none' });
+    }
+  },
+
+  onEditNote(e) {
+    const { id, content } = e.currentTarget.dataset;
+    wx.showModal({
+      title: '修改备注',
+      editable: true,
+      placeholderText: '输入新的备注内容',
+      content: content || '',
+      success: async res => {
+        if (!res.confirm || !(res.content || '').trim()) return;
+        try {
+          await api.dishNoteUpdate(id, res.content.trim());
+          this.loadDishNotes();
+        } catch (err) {
+          wx.showToast({ title: (err && err.message) || '修改失败', icon: 'none' });
+        }
+      }
+    });
+  },
+
+  onDeleteNote(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.showModal({
+      title: '删除备注',
+      content: '确认删除这条忌口备注？',
+      success: async res => {
+        if (!res.confirm) return;
+        try {
+          await api.dishNoteDelete(id);
+          this.loadDishNotes();
+        } catch (err) {
+          wx.showToast({ title: (err && err.message) || '删除失败', icon: 'none' });
+        }
+      }
+    });
   },
 
   async loadIngredients() {

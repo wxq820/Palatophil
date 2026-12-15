@@ -334,3 +334,23 @@ CREATE TABLE `recipe_version_snapshot` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_recipe_version` (`recipe_id`, `version`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='食谱版本快照';
+
+-- ============================================================
+-- 会话菜品级忌口备注（V1.1 7.4 / 2026-12-15 决策）
+-- 一条 = 一位成员对会话中一道菜的一行备注；与食材草稿/采购合并解耦
+-- ============================================================
+CREATE TABLE `session_dish_note` (
+  `id`          BIGINT       NOT NULL AUTO_INCREMENT,
+  `session_id`  BIGINT       NOT NULL COMMENT '所属会话',
+  `recipe_id`   BIGINT       NOT NULL COMMENT '菜品食谱ID',
+  `dish_key`    VARCHAR(128) NOT NULL DEFAULT '' COMMENT '同一菜品内细分（块ID/食材行ID，空串=整道菜）',
+  `user_id`     BIGINT       NOT NULL COMMENT '发布成员',
+  `nickname`    VARCHAR(64)  NOT NULL COMMENT '发布时昵称',
+  `content`     VARCHAR(255) NOT NULL COMMENT '备注内容',
+  `created_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted`     TINYINT      NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_session_recipe` (`session_id`, `recipe_id`),
+  KEY `idx_user` (`user_id`, `session_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='会话菜品忌口备注';

@@ -18,4 +18,6 @@ public class IngredientVO {
     private Long ownerId;
     private String createdAt;
     private String updatedAt;
+    /** 用户自建食材是否可删：无外部引用（或引用均为本人私有食谱）时为 true */
+    private Boolean deletable;
 }

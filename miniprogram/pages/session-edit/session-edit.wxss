@@ -131,6 +131,34 @@
 
 .owner-tag { font-size: 24rpx; }
 
+.note-row {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  margin-bottom: 12rpx;
+}
+
+.note-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.note-author { font-size: 24rpx; color: #333; font-weight: 500; }
+.note-time { font-size: 20rpx; color: #aaa; }
+.note-content { font-size: 26rpx; color: #333; margin-top: 8rpx; line-height: 1.5; }
+.note-actions { display: flex; gap: 24rpx; justify-content: flex-end; margin-top: 8rpx; }
+.note-action { font-size: 22rpx; color: #06ae56; }
+.note-action.danger { color: #e64340; }
+.note-add { display: flex; align-items: center; gap: 12rpx; margin-top: 12rpx; }
+.note-input {
+  flex: 1;
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 14rpx 20rpx;
+  font-size: 26rpx;
+}
+
 .recipe-info {
   background: #fff;
   border-radius: 16rpx;

@@ -41,6 +41,34 @@
     </view>
   </view>
 
+    <!-- 忌口备注（多人、分行展示、仅本人改删） -->
+    <view class="section">
+      <view class="section-title">忌口备注（{{dishNotes.length}}）</view>
+      <view wx:for="{{dishNotes}}" wx:key="id" class="note-row">
+        <view class="note-meta">
+          <text class="note-author">{{item.nickname}}</text>
+          <text class="note-time">{{item.createdAt}}</text>
+        </view>
+        <view class="note-content">{{item.content}}</view>
+        <view wx:if="{{item.editable}}" class="note-actions">
+          <text class="note-action" data-id="{{item.id}}" data-content="{{item.content}}" bindtap="onEditNote">改</text>
+          <text class="note-action danger" data-id="{{item.id}}" bindtap="onDeleteNote">删</text>
+        </view>
+      </view>
+      <view class="note-add">
+        <input
+          class="note-input"
+          value="{{noteInput}}"
+          bindinput="onNoteInput"
+          placeholder="添加忌口备注（如：不要香菜）"
+          confirm-type="done"
+          bindconfirm="onAddNote"
+          maxlength="200"
+        />
+        <button class="btn-sm btn-primary" bindtap="onAddNote" size="mini">添加</button>
+      </view>
+    </view>
+
   <!-- 食材编辑区 -->
   <view class="section">
     <view class="section-header">

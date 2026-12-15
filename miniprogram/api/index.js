@@ -194,5 +194,20 @@ module.exports = {
   },
   draftDelete(sessionId) {
     return request({ url: `/api/sessions/${sessionId}/draft`, method: 'DELETE' });
+  },
+
+  // === 会话菜品忌口备注（V1.1 7.4）===
+  dishNotes(sessionId, recipeId) {
+    const qs = recipeId ? `?recipeId=${recipeId}` : '';
+    return request({ url: `/api/sessions/${sessionId}/dish-notes${qs}` });
+  },
+  dishNoteAdd(sessionId, data) {
+    return request({ url: `/api/sessions/${sessionId}/dish-notes`, method: 'POST', data });
+  },
+  dishNoteUpdate(noteId, content) {
+    return request({ url: `/api/sessions/dish-notes/${noteId}`, method: 'PUT', data: { content } });
+  },
+  dishNoteDelete(noteId) {
+    return request({ url: `/api/sessions/dish-notes/${noteId}`, method: 'DELETE' });
   }
 };

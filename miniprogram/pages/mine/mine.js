@@ -63,19 +63,19 @@ Page({
     wx.navigateTo({ url: '/pages/favorites/favorites' });
   },
 
-  // 清除本地缓存(草稿等临时数据,保留登录态)
+  // 清除本地缓存(协同草稿/WS 重连计数等临时数据,保留 token/user 登录态)
   onClearCache() {
     wx.showModal({
       title: '清除本地缓存',
       content: '将清除本地暂存的草稿等缓存数据,不影响账号登录',
       success: res => {
         if (!res.confirm) return;
+        const KEEP = ['token', 'user']; // app.js 登录态
         let cleared = 0;
         wx.getStorageInfoSync().keys.forEach(k => {
-          if (k.indexOf('draft') === 0 || k.indexOf('cache') === 0) {
-            wx.removeStorageSync(k);
-            cleared++;
-          }
+          if (KEEP.indexOf(k) >= 0) return;
+          wx.removeStorageSync(k);
+          cleared++;
         });
         wx.showToast({ title: cleared ? `已清除 ${cleared} 项` : '缓存已干净', icon: 'none' });
       }

@@ -54,6 +54,7 @@ public class UserController {
     private final CoopSessionDraftMapper draftMapper;
     private final PrepOrderMapper orderMapper;
     private final PrepOrderItemMapper orderItemMapper;
+    private final com.palatophil.module.coop.service.DishNoteService dishNoteService;
 
     public record UserItem(Long id, String nickname, String role, Integer status, String lastLoginAt) {}
 
@@ -101,6 +102,9 @@ public class UserController {
         List<FavoriteGroup> groups = favoriteGroupMapper.selectList(new LambdaQueryWrapper<FavoriteGroup>()
                 .eq(FavoriteGroup::getUserId, uid));
         for (FavoriteGroup g : groups) favoriteGroupMapper.deleteById(g.getId());
+
+        // 2.5 会话菜品忌口备注（本人发布的）
+        dishNoteService.deleteByUser(uid);
 
         // 3. 会话:我创建的逻辑删;我在的成员记录标记退出;我的草稿删
         List<CoopSession> mySessions = sessionMapper.selectList(new LambdaQueryWrapper<CoopSession>()
